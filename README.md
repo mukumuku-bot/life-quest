@@ -2,47 +2,35 @@
 
 **Your effort becomes your adventure.**
 
-LIFE QUEST is a private, single-user study/time-management companion combined with an auto-exploration RPG. Study and activity time advances exploration; daily mission milestones grant hunting rights; weekend events convert weekly effort into event rewards.
+現実の時間管理を、探索・狩猟・収集・育成につなげる個人用RPGプロジェクト。
 
-## Current snapshot
+## 起動方法
+リポジトリを取得し、`index.html` をブラウザで開く。ビルドツール不要。データはブラウザの localStorage に保存される。
 
-- Prototype: `releases/life-quest-v0.2.zip`
-- The ZIP contains the runnable `index.html` and the accompanying `docs/` design notes.
-- Extract the ZIP and open `life-quest/index.html` in a modern browser.
-- This is an early prototype, not a production release.
+## 現在の実装
+- 日次時間入力と報酬ポイント・討伐権の計算
+- 探索時間の算出、8つのエリア選択
+- 探索時間を使った地域素材の自動収集
+- 討伐権を使った自動狩猟
+- モンスター図鑑・素材ポーチ
+- 冒険者名・経験値・レベル表示
+- 日次報酬の二重受取防止
+- 1日の探索時間を使い切った後の再探索防止
 
-## Confirmed design rules
+## 確定ルール
+- TOEIC：60分未満 = -1pt。60分以上 = +1ptと討伐権。120分以上 = さらに+1pt。
+- 受験勉強：60分 = +1pt、120分 = 合計+2pt。減点・討伐権なし。
+- ゲーム：120分以内 = +1ptと討伐権。60分以下 = さらに+1pt。30分以下 = さらに+1pt。120分超 = -1pt。
+- 起業：目標達成時の特殊イベント。
+- 研究：日曜に設定した週間目標を達成すると討伐権。探索時間の式には含めない。
+- バイト：シフト日に出勤すると討伐権。実働時間は探索時間に加算。
+- 0時までに自室でスマホを触らなければ討伐権。
+- 探索時間 = TOEIC + 受験勉強 + 起業 + バイト - ゲーム - 0時を超えた就寝分。0未満は0分。
+- 探索報酬と討伐報酬は別系統。
+- レアリティは一般・希少・レア・超レア・伝説の5段階。伝説は極めて希少。
 
-- TOEIC: under 60 min = -1 point; 60 min or more = +1 point and a hunting ticket; 120 min or more = another +1 point.
-- Exam study: 60 min = +1 point; 120 min = +2 points. No deduction and no hunting ticket.
-- Gaming: within 120 min = +1 point and a hunting ticket; within 60 min = another +1; within 30 min = another +1; over 120 min = -1 point.
-- Entrepreneurship: milestone-based special events.
-- Research: weekly target is configured on Sunday; meeting it grants a hunting ticket.
-- Part-time work: attending a scheduled shift grants a hunting ticket.
-- Phone discipline: avoiding phone use in the bedroom until midnight grants a hunting ticket.
-- Exploration time: TOEIC + exam study + entrepreneurship + part-time work - gaming - sleep time after 00:00. Research is deliberately excluded from this formula.
+## これから
+週次計画・日曜振り返り、土日イベント、起業マイルストーン、独立した詳細ドロップテーブル、装備製作・強化、詳細なキャラクターカスタマイズ、バックアップ・同期を順次実装する。
 
-## Game direction
-
-- One highly customizable adventurer.
-- Fully automatic exploration and hunting.
-- Exploration rewards and hunting rewards are separate.
-- Five monster rarities: Common, Uncommon, Rare, Epic, Legendary.
-- Legendary encounters should be genuinely rare, with an initial design target of roughly one per month on typical play volume, not a guarantee.
-- Common materials are for repeated equipment enhancement; Uncommon materials for level breakthroughs; Rare materials for crafting; Epic materials for steady endgame progression; Legendary materials for major power spikes.
-- Weekday hunting remains worthwhile; Saturday and Sunday each host one weekly event.
-- Sunday review and next-week planning issue the two event tickets for the following weekend.
-
-## Development principles
-
-- Keep the app comfortable for one person to use every day.
-- Prefer one-tap and automatic flows over repetitive data entry.
-- Do not make failure erase progress or make ordinary hunting feel unrewarding.
-- Grow the bestiary, regions, gear, crafting, character customization, and skill builds over time.
-- Data in the current prototype is stored in browser local storage. Export backups before clearing browser data.
-
-## Repository structure
-
-- `index.html`: planned main web app entry point (to be expanded from the prototype snapshot).
-- `docs/`: design specifications.
-- `releases/`: prototype snapshots.
+## 注意
+個人用の初期プロトタイプ。データはブラウザごとに保存され、端末間同期はない。ブラウザデータを消す前にバックアップ機能を用意する必要がある。
