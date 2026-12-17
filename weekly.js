@@ -45,7 +45,7 @@ function checkResearchReward(){
  if(p.goal>0&&p.actual>=p.goal&&!s.researchRewards[weekKey]){
   s.tickets=(Number(s.tickets)||0)+1;
   s.researchRewards[weekKey]={goal:p.goal,actual:p.actual,claimedAt:new Date().toISOString()};
-  write(s);
+  write(s);window.dispatchEvent(new Event('lifequest-state-updated'));
   $('#tickets').textContent=s.tickets;$('#huntTickets').textContent=s.tickets;
  }
  const claimed=!!s.researchRewards?.[weekKey];
@@ -54,7 +54,7 @@ function checkResearchReward(){
 function rewardIfReady(){
  const s=read();s.weeklyPlans||={};s.weeklyReviews||={};s.weeklyRewards||={};
  if(s.weeklyReviews[weekKey]&&s.weeklyPlans[nextKey]?.saved&&!s.weeklyRewards[weekKey]){
-  s.tickets=(Number(s.tickets)||0)+2;s.weeklyRewards[weekKey]=true;write(s);
+  s.tickets=(Number(s.tickets)||0)+2;s.weeklyRewards[weekKey]=true;write(s);window.dispatchEvent(new Event('lifequest-state-updated'));
   $('#weeklyReward').textContent='週間準備完了！週末イベント用の討伐権を2枚獲得！';
  }else if(s.weeklyRewards[weekKey])$('#weeklyReward').textContent='今週の週間準備報酬（討伐権2枚）は受取済みです。';
  else $('#weeklyReward').textContent='振り返りと次週の計画を両方完了すると、討伐権を2枚獲得できます。';
