@@ -23,6 +23,18 @@ function renderPlan(){
  $('#weeklyPlan').innerHTML='<table class="plan-table"><thead><tr><th>曜日</th>'+fields.map(f=>'<th>'+f[1]+'<br>(分)</th>').join('')+'</tr></thead><tbody>'+Array.from({length:7},(_,i)=>{const d=addDays(next,i),k=key(d),v=plan[k]||{};return '<tr><td>'+['日','月','火','水','木','金','土'][d.getDay()]+'曜 '+fmt(d)+'</td>'+fields.map(([id])=>'<td><input type="number" min="0" step="5" data-date="'+k+'" data-field="'+id+'" value="'+(Number(v[id])||0)+'"></td>').join('')+'</tr>'}).join('')+'</tbody></table>';
  $('#planStatus').textContent=s.weeklyPlans?.[nextKey]?.saved?'保存済み・いつでも編集できます':'未保存';
 }
+function renderDailyTargets(){
+ const s=read(),today=key(new Date()),target=s.weeklyPlans?.[weekKey]?.days?.[today]||{};
+ fields.forEach(([id,label])=>{
+  const input=document.getElementById(id);if(!input)return;
+  const card=input.closest('.task');if(!card)return;
+  let line=card.querySelector('.plan-progress');if(!line){line=document.createElement('div');line.className='plan-progress';card.appendChild(line)}
+  const goal=Number(target[id])||0,actual=Number(input.value)||0;
+  line.textContent=goal>0?'今週の計画：'+goal+'分 ／ '+actual+'分 '+(actual>=goal?'✓ 達成':'あと'+(goal-actual)+'分'):'今週の計画：未設定';
+  line.classList.toggle('achieved',goal>0&&actual>=goal);
+  if(!input.dataset.planListener){input.addEventListener('input',renderDailyTargets);input.dataset.planListener='1'}
+ });
+}
 function rewardIfReady(){
  const s=read();s.weeklyPlans||={};s.weeklyReviews||={};s.weeklyRewards||={};
  if(s.weeklyReviews[weekKey]&&s.weeklyPlans[nextKey]?.saved&&!s.weeklyRewards[weekKey]){
@@ -44,5 +56,5 @@ $('#savePlan').onclick=()=>{
  $('#planStatus').textContent='保存済み・いつでも編集できます';$('#savePlan').textContent='計画を更新する';rewardIfReady();
 };
 if(state.weeklyReviews[weekKey])$('#completeReview').textContent='振り返り完了済み';
-renderReview();renderPlan();rewardIfReady();
+renderReview();renderPlan();renderDailyTargets();rewardIfReady();
 })();
