@@ -35,6 +35,22 @@ function renderDailyTargets(){
   if(!input.dataset.planListener){input.addEventListener('input',renderDailyTargets);input.dataset.planListener='1'}
  });
 }
+function researchProgress(s=read()){
+ const days=s.weeklyPlans?.[weekKey]?.days||{};let goal=0,actual=0;
+ for(let i=0;i<7;i++){const date=key(addDays(start,i));goal+=Math.max(0,Number(days[date]?.research)||0);actual+=Math.max(0,Number(s.days?.[date]?.research)||0)}
+ return{goal,actual};
+}
+function checkResearchReward(){
+ const s=read();s.researchRewards||={};const p=researchProgress(s);
+ if(p.goal>0&&p.actual>=p.goal&&!s.researchRewards[weekKey]){
+  s.tickets=(Number(s.tickets)||0)+1;
+  s.researchRewards[weekKey]={goal:p.goal,actual:p.actual,claimedAt:new Date().toISOString()};
+  write(s);
+  $('#tickets').textContent=s.tickets;$('#huntTickets').textContent=s.tickets;
+ }
+ const claimed=!!s.researchRewards?.[weekKey];
+ $('#researchStatus').textContent=p.goal>0?'研究週間目標：'+p.actual+' / '+p.goal+'分'+(claimed?' — 達成報酬（討伐権1枚）受取済み':p.actual>=p.goal?' — 達成！':' — あと'+(p.goal-p.actual)+'分'):'研究週間目標：未設定（次週の時間割で設定）';
+}
 function rewardIfReady(){
  const s=read();s.weeklyPlans||={};s.weeklyReviews||={};s.weeklyRewards||={};
  if(s.weeklyReviews[weekKey]&&s.weeklyPlans[nextKey]?.saved&&!s.weeklyRewards[weekKey]){
@@ -56,5 +72,6 @@ $('#savePlan').onclick=()=>{
  $('#planStatus').textContent='保存済み・いつでも編集できます';$('#savePlan').textContent='計画を更新する';rewardIfReady();
 };
 if(state.weeklyReviews[weekKey])$('#completeReview').textContent='振り返り完了済み';
-renderReview();renderPlan();renderDailyTargets();rewardIfReady();
+renderReview();renderPlan();renderDailyTargets();checkResearchReward();rewardIfReady();
+window.addEventListener('lifequest-state-updated',()=>{renderReview();renderDailyTargets();checkResearchReward()});
 })();
