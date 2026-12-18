@@ -315,11 +315,10 @@ function currentMatch(monster,s){
  const equipped=Object.values(s.gearEquipped||{}),wardItems=(s.gearInventory||[]).filter(item=>item.slot!=='weapon'&&equipped.includes(item.uid)&&itemElement(item)===monster.element);
  return{weapon,attack,matchup,wardItems,guarded:wardItems.length>0};
 }
-function effectChance(match){
+function effectChance(match,bonus=0){
  if(!match.attack)return 0;
- if(match.matchup==='weak')return 0.4;
- if(match.matchup==='resist')return match.guarded?0.1:0;
- return 0.2;
+ const base=match.matchup==='weak'?0.4:match.matchup==='resist'?(match.guarded?0.1:0):0.2;
+ return Math.min(0.6,base+Math.max(0,Number(bonus)||0));
 }
 function renderMatchup(){
  const select=$('#huntArea');if(!select)return;
@@ -406,11 +405,12 @@ function rollMonsterBehavior(monster,state){
  state.monsterBehaviorHistory=state.monsterBehaviorHistory.slice(-50);
  return{behavior,triggered:true,count:behavior.count||0,material:behavior.material||0,xp:behavior.xp||0,drop:behavior.drop||null};
 }
-function rollRegionalDrops(region,state){
+function rollRegionalDrops(region,state,avatarBonus={}){
  const found=[];
  region.drops.forEach(drop=>{
-  if(Math.random()<drop.chance){
-   const amount=drop.min+Math.floor(Math.random()*(drop.max-drop.min+1));
+  const chance=Math.min(0.85,drop.chance+(Number(avatarBonus.regionalChance)||0));
+  if(Math.random()<chance){
+   const amount=drop.min+Math.floor(Math.random()*(drop.max-drop.min+1))+(Number(avatarBonus.regionalAmount)||0);
    state.materials[drop.name]=(Number(state.materials[drop.name])||0)+amount;
    found.push(drop.name+' ×'+amount);
   }
@@ -430,14 +430,16 @@ function init(){
   const state=read();state.materials||={};state.bestiary||={};
   state.tickets=Number(state.tickets)||0;
   if(state.tickets<1){$('#huntResult').textContent='討伐権が足りません。デイリーミッションや週間目標を達成しよう。';return}
+  const avatarBonus=window.LQAvatar?.getBonuses(state)||{};
   const region=byRegion[select.value]||regions[0],target=rollEncounter(region),match=currentMatch(target,state);
-  let count=2+Math.floor(Math.random()*5),bonus='',materialBonus=0,xpBonus=0,rareMaterialBonus=0;
+  let count=2+Math.floor(Math.random()*5)+(Number(avatarBonus.huntCount)||0),bonus='',materialBonus=0,xpBonus=0,rareMaterialBonus=0;
   if(match.matchup==='weak'){count+=2;bonus='弱点属性を突いた！ +2体。'}
   else if(match.matchup==='resist'&&!match.guarded){count=Math.max(1,count-1);bonus='相手の耐性に阻まれた。-1体。'}
   else if(match.matchup==='resist'&&match.guarded){bonus='防具の属性共鳴で耐性ペナルティを無効化。'}
   else bonus=match.attack?'属性相性は通常。':'攻撃属性なし。';
   if(match.guarded&&match.matchup!=='resist'){count+=1;bonus+=' 防具共鳴で +1体。'}
-  const effect=match.attack?effects[match.attack]:null,chance=effectChance(match),triggered=!!effect&&Math.random()<chance;
+  if(avatarBonus.huntCount)bonus+=' 冒険者の種族・職業・スキル補正 +'+avatarBonus.huntCount+'体。';
+  const effect=match.attack?effects[match.attack]:null,chance=effectChance(match,avatarBonus.statusChance),triggered=!!effect&&Math.random()<chance;
   if(triggered){
    if(effect.kind==='count')count+=effect.value;
    else if(effect.kind==='material')materialBonus+=effect.value;
@@ -448,15 +450,9 @@ function init(){
    state.elementalEffectHistory||=[];state.elementalEffectHistory.push({element:match.attack,effect:effect.name,target:target.name,at:new Date().toISOString()});
    state.elementalEffectHistory=state.elementalEffectHistory.slice(-30);
   }else if(effect){bonus+=effect.name+'は発動せず。'}
-  state.tickets--;
-  state.bestiary[target.name]=(Number(state.bestiary[target.name])||0)+count;
-  const material=target.name+'の討伐素材';
-  state.materials[material]=(Number(state.materials[material])||0)+count+materialBonus;
-  if(rareMaterialBonus)state.materials['深淵の呪片']=(Number(state.materials['深淵の呪片'])||0)+rareMaterialBonus;
-  state.xp=(Number(state.xp)||0)+count*4+xpBonus;
   const behaviorResult=rollMonsterBehavior(target,state);
   if(behaviorResult.triggered){
-   count=Math.max(1,count+behaviorResult.count);
+   count+=behaviorResult.count;
    materialBonus+=behaviorResult.material;
    xpBonus+=behaviorResult.xp;
    bonus+=' 🐾'+behaviorResult.behavior.name+'が発動：'+behaviorResult.behavior.pattern+'。';
@@ -464,15 +460,23 @@ function init(){
   }else{
    bonus+=' '+target.name+'の固有行動「'+(behaviorResult.behavior?.name||'—')+'」は発動せず。';
   }
-  const regionalDrops=rollRegionalDrops(region,state);
+  count=Math.max(1,count);
+  state.tickets--;
+  state.bestiary[target.name]=(Number(state.bestiary[target.name])||0)+count;
+  const material=target.name+'の討伐素材';
+  state.materials[material]=(Number(state.materials[material])||0)+count+materialBonus;
+  if(rareMaterialBonus)state.materials['深淵の呪片']=(Number(state.materials['深淵の呪片'])||0)+rareMaterialBonus;
+  state.xp=(Number(state.xp)||0)+count*4+xpBonus;
+  const regionalDrops=rollRegionalDrops(region,state,avatarBonus);
   state.huntArea=region.name;
-  state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,behavior:behaviorResult.triggered?behaviorResult.behavior.name:null,behaviorTriggered:behaviorResult.triggered,behaviorDrop:behaviorResult.drop,regionalDrops,at:new Date().toISOString()};
+  state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,behavior:behaviorResult.triggered?behaviorResult.behavior.name:null,behaviorTriggered:behaviorResult.triggered,behaviorDrop:behaviorResult.drop,regionalDrops,avatarBonuses:{huntCount:avatarBonus.huntCount||0,statusChance:avatarBonus.statusChance||0,regionalChance:avatarBonus.regionalChance||0,regionalAmount:avatarBonus.regionalAmount||0},at:new Date().toISOString()};
   write(state);renderMatchup();renderBestiaryHints();
   const affinity=(match.attack?'攻撃属性：'+elementInfo(match.attack)+'。 ':'')+(match.guarded?'防具共鳴：'+match.wardItems.map(x=>x.name).join('、')+'。':'');
   const bonusText=(materialBonus?'追加素材 +'+materialBonus+'個。 ':'')+(xpBonus?'追加経験値 +'+xpBonus+'XP。 ':'')+(rareMaterialBonus?'深淵の呪片 +'+rareMaterialBonus+'個。':'');
   const regionalText=regionalDrops.length?' 地域副産物：'+regionalDrops.join('、')+'。':'';
   const behaviorDropText=behaviorResult.triggered&&behaviorResult.drop?' 固有行動の追加獲得：'+behaviorResult.drop+' ×1。':'';
-  $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+regionalText+behaviorDropText;
+  const avatarText=(avatarBonus.regionalChance?'副産物率 +'+Math.round(avatarBonus.regionalChance*100)+'ポイント。 ':'')+(avatarBonus.regionalAmount?'副産物量 +'+avatarBonus.regionalAmount+'個。':'');
+  $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+avatarText+regionalText+behaviorDropText;
  };
  renderMatchup();renderBestiaryHints();renderEffectCollection();
 }
