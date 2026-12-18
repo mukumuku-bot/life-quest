@@ -339,8 +339,9 @@ function renderMatchup(){
   const info=document.createElement('div');info.className='ecosystem-species-info';
   const weight=document.createElement('b');weight.textContent=m.weight+'%';
   const behavior=monsterBehaviors[m.name];
-  const skill=document.createElement('small');skill.textContent=behavior?'固有行動：'+behavior.name+'（'+Math.round(behavior.chance*100)+'%）':'固有行動：未設定';
-  info.append(weight,skill);row.append(label,info);list.appendChild(row);
+  const skill=document.createElement('small');skill.textContent=behavior?'固有行動：'+behavior.name+'（発動 '+Math.round(behavior.chance*100)+'%）':'固有行動：未設定';
+  const pattern=document.createElement('small');pattern.className='ecosystem-pattern';pattern.textContent=behavior?behavior.pattern:'';
+  info.append(weight,skill,pattern);row.append(label,info);list.appendChild(row);
  });
  const drops=document.createElement('div');drops.className='ecosystem-drops';
  const dropTitle=document.createElement('b');dropTitle.textContent='狩猟限定の副産物';
@@ -374,7 +375,8 @@ function renderBestiaryHints(){
   const discovered=Number(s.bestiary?.[creature.name])>0;
   hint.textContent=discovered?creature.habitat+' ／ 弱点：'+elements[creature.weakness]?.icon+creature.weakness+' ／ 耐性：'+elements[creature.resistance]?.icon+creature.resistance:'生息地・属性情報：未発見';
   let behaviorHint=card.querySelector('.behavior-field-note');if(!behaviorHint){behaviorHint=document.createElement('small');behaviorHint.className='behavior-field-note';card.appendChild(behaviorHint)}
-  const behavior=monsterBehaviors[creature.name];behaviorHint.textContent=discovered&&behavior?'固有行動：'+behavior.name:'固有行動：未発見';
+  const behavior=monsterBehaviors[creature.name];const behaviorCount=Number(s.monsterBehaviorCounts?.[creature.name])||0;
+  behaviorHint.textContent=discovered&&behavior?'固有行動：'+behavior.name+' ／ 発動 '+behaviorCount+'回':'固有行動：未発見';
  });
  renderEffectCollection();
 }
