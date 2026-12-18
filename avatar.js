@@ -94,6 +94,8 @@ function avatarSvg(s,avatar){
  const glowItems=Object.values(eq).filter(item=>item&&['超レア','伝説'].includes(item.rarity));
  const glowColor=glowItems.some(item=>item.rarity==='伝説')?'#f1c86d':'#c49aef';
  const rarityAura=glowItems.length?'<g opacity=".65"><circle cx="120" cy="126" r="103" fill="none" stroke="'+glowColor+'" stroke-width="2" stroke-dasharray="4 8"/><path d="M35 118 L43 108 L51 118 L43 128 Z M189 77 L197 67 L205 77 L197 87 Z M183 224 L191 214 L199 224 L191 234 Z" fill="'+glowColor+'"/></g>':'';
+ const enhanceTotal=Object.values(eq).reduce((sum,item)=>sum+(Number(item?.enhanceLevel)||0),0);
+ const enhancementFx=enhanceTotal?'<g fill="#ffe7a1" stroke="#fff0bb" stroke-width="1" opacity=".9"><path d="M51 132 L54 140 L62 143 L54 146 L51 154 L48 146 L40 143 L48 140 Z M191 142 L194 149 L201 152 L194 155 L191 162 L188 155 L181 152 L188 149 Z M120 192 L123 199 L130 202 L123 205 L120 212 L117 205 L110 202 L117 199 Z"/></g>':'';
  const headColor=metal(eq.head);
  const headArmor=!eq.head?'':eq.head.recipeId==='guardian_crown'
   ? '<path d="M76 78 L82 42 L99 59 L120 21 L141 59 L158 42 L164 78 L150 86 L90 86 Z" fill="#b68a3d" stroke="'+headColor+'" stroke-width="5"/><path d="M120 31 L120 74 M93 55 L103 77 M147 55 L137 77" stroke="#f6df9c" stroke-width="3"/><circle cx="120" cy="55" r="8" fill="#69d3bd" stroke="#fff0b5" stroke-width="2"/>'
@@ -134,7 +136,7 @@ function avatarSvg(s,avatar){
  const outfit='<path d="M88 126 Q120 111 152 126 L174 216 Q120 245 66 216 Z" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/><path d="M120 130 L120 222" stroke="'+trim+'" stroke-width="3"/><path d="M87 142 L65 158 L48 221 L65 228 L91 176 M153 142 L175 158 L192 221 L175 228 L149 176" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="'+escapeXml((races[a.race]||races.human).name)+'の冒険者アバター">'+
  '<rect x="7" y="7" width="226" height="266" rx="24" fill="#20352e" stroke="#59715c" stroke-width="2"/>'+
- '<circle cx="120" cy="108" r="91" fill="#314a3c"/><path d="M25 232 Q120 180 215 232 L215 272 L25 272 Z" fill="#182823"/>'+rarityAura+
+ '<circle cx="120" cy="108" r="91" fill="#314a3c"/><path d="M25 232 Q120 180 215 232 L215 272 L25 272 Z" fill="#182823"/>'+rarityAura+enhancementFx+
  tail+
  '<path d="M69 252 L91 204 L117 210 L112 265 L70 265 Z M123 210 L149 204 L171 252 L170 265 L128 265 Z" fill="#3c4142" stroke="#9a9b83" stroke-width="3"/>'+
  outfit+
