@@ -14,11 +14,36 @@ const recipes=[
 {id:'ancient_king_blade',name:'樹海の古王剣',slot:'weapon',emoji:'⚔️',rarity:'伝説',atk:14,def:2,description:'樹海の古王の素材から鍛えた伝説の大剣。',materials:{'深緑核・影樹皮':12,'樹海の古王の討伐素材':1}}
 ];
 const rarityClass={'一般':'common','希少':'uncommon','レア':'rare','超レア':'epic','伝説':'legendary'};
-function normalize(s){if(!Array.isArray(s.gearInventory))s.gearInventory=[];if(!s.gearEquipped||typeof s.gearEquipped!=='object')s.gearEquipped={};if(!s.materials)s.materials={};return s}
+const rarityFactor={'一般':1,'希少':1.2,'レア':1.4,'超レア':1.7,'伝説':2};
+const breakthroughCosts=[
+ {'古代文字片・遺物片':3,'古代角獣の討伐素材':2},
+ {'深緑核・影樹皮':5,'森の守護獣の討伐素材':1}
+];
+const stageNames=['未突破','一段突破','二段突破'];
+function normalize(s){if(!Array.isArray(s.gearInventory))s.gearInventory=[];if(!s.gearEquipped||typeof s.gearEquipped!=='object')s.gearEquipped={};if(!s.materials)s.materials={};s.gearInventory.forEach(item=>{if(item.enhanceLevel===undefined)item.enhanceLevel=0;if(item.breakthroughStage===undefined)item.breakthroughStage=0});return s}
 function write(s){localStorage.setItem('lifeQuest',JSON.stringify(s));window.dispatchEvent(new Event('lifequest-state-updated'))}
 function equippedItem(s,slot){const id=s.gearEquipped[slot];return s.gearInventory.find(item=>item.uid===id)||null}
-function totals(s){let atk=5,def=2,count=0;slots.forEach(([id])=>{const item=equippedItem(s,id);if(item){atk+=Number(item.atk)||0;def+=Number(item.def)||0;count++}});return{atk,def,count,power:atk*2+def*3}}
-function materialCheck(s,recipe){return Object.entries(recipe.materials).every(([name,amount])=>(Number(s.materials[name])||0)>=amount)}
+function itemStats(item){
+ const level=Number(item.enhanceLevel)||0,stage=Number(item.breakthroughStage)||0;
+ const baseAtk=Number(item.baseAtk??item.atk)||0,baseDef=Number(item.baseDef??item.def)||0;
+ let atk=baseAtk,def=baseDef;
+ if(item.slot==='weapon'){atk+=level*2+stage*2;def+=Math.floor(level/3)}
+ else if(['head','body','arms','legs'].includes(item.slot)){def+=level*2+stage*2;atk+=Math.floor(level/3)}
+ else{atk+=level+stage;def+=level+stage}
+ return{atk,def,level,stage};
+}
+function maxLevel(item){return 3+(Number(item.breakthroughStage)||0)*2}
+function totals(s){let atk=5,def=2,count=0;slots.forEach(([id])=>{const item=equippedItem(s,id);if(item){const st=itemStats(item);atk+=st.atk;def+=st.def;count++}});return{atk,def,count,power:atk*2+def*3}}
+function materialCheck(s,cost){return Object.entries(cost).every(([name,amount])=>(Number(s.materials[name])||0)>=amount)}
+function costText(cost){return Object.entries(cost).map(([name,amount])=>name+' ×'+amount).join(' ／ ')}
+function consume(s,cost){Object.entries(cost).forEach(([name,amount])=>{s.materials[name]=(Number(s.materials[name])||0)-amount;if(s.materials[name]<=0)delete s.materials[name]})}
+function enhancementCost(item){
+ const recipe=recipes.find(x=>x.id===item.recipeId);if(!recipe)return null;
+ const entries=Object.keys(recipe.materials);if(entries.length<2)return null;
+ const next=(Number(item.enhanceLevel)||0)+1,factor=rarityFactor[item.rarity]||1;
+ return{[entries[0]]:Math.ceil((next+1)*factor),[entries[1]]:Math.ceil(next*factor)};
+}
+function equippedStageText(item){const st=itemStats(item);return '+'+st.level+' ／ '+stageNames[Math.min(st.stage,2)]}
 function renderSlots(s){
  const box=$('#gearSlots');box.replaceChildren();
  slots.forEach(([id,label,emoji])=>{
@@ -27,16 +52,18 @@ function renderSlots(s){
   const info=document.createElement('div');info.className='gear-slot-info';
   const slot=document.createElement('small');slot.textContent=label;
   const name=document.createElement('b');name.textContent=item?item.name:'未装備';
-  const stat=document.createElement('span');stat.textContent=item?'攻撃 +'+(item.atk||0)+' ／ 防御 +'+(item.def||0):'装備を製作してセットしよう';
+  const stat=document.createElement('span');
+  if(item){const st=itemStats(item);stat.textContent='攻撃 +'+st.atk+' ／ 防御 +'+st.def+' · '+equippedStageText(item)}
+  else stat.textContent='装備を製作してセットしよう';
   info.append(slot,name,stat);card.append(icon,info);
-  if(item){const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent='外す';btn.addEventListener('click',()=>{const current=normalize(read());delete current.gearEquipped[id];write(current);render()});card.appendChild(btn)}
+  if(item){const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent='外す';btn.addEventListener('click',()=>{const current=normalize(read());delete current.gearEquipped[id];write(current)});card.appendChild(btn)}
   box.appendChild(card);
  });
 }
 function renderRecipes(s){
  const box=$('#gearRecipes');box.replaceChildren();
  recipes.forEach(recipe=>{
-  const can=materialCheck(s,recipe),card=document.createElement('article');card.className='recipe-card';
+  const can=materialCheck(s,recipe.materials),card=document.createElement('article');card.className='recipe-card';
   const head=document.createElement('div');head.className='recipe-head';
   const icon=document.createElement('span');icon.className='recipe-icon';icon.textContent=recipe.emoji;
   const titleWrap=document.createElement('div');titleWrap.className='recipe-title';
@@ -67,12 +94,29 @@ function renderInventory(s){
   const card=document.createElement('article');card.className='inventory-gear-card';
   const main=document.createElement('div');main.className='inventory-gear-main';
   const icon=document.createElement('span');icon.className='recipe-icon';icon.textContent=item.emoji;
-  const text=document.createElement('div');const name=document.createElement('b');name.textContent=item.name;
-  const details=document.createElement('small');details.textContent=item.rarity+' ／ '+slots.find(x=>x[0]===item.slot)[1]+' ／ 攻撃 +'+item.atk+'・防御 +'+item.def;
+  const text=document.createElement('div'),name=document.createElement('b'),details=document.createElement('small');
+  const st=itemStats(item);name.textContent=item.name;
+  details.textContent=item.rarity+' ／ '+equippedStageText(item)+' ／ 攻撃 +'+st.atk+'・防御 +'+st.def;
   text.append(name,details);main.append(icon,text);card.appendChild(main);
+  const actions=document.createElement('div');actions.className='gear-item-actions';
   const active=s.gearEquipped[item.slot]===item.uid;
-  const btn=document.createElement('button');btn.className=active?'secondary':'primary';btn.type='button';btn.textContent=active?'装備中':'装備する';btn.disabled=active;
-  btn.addEventListener('click',()=>equip(item.uid));card.appendChild(btn);box.appendChild(card);
+  const equipBtn=document.createElement('button');equipBtn.className=active?'secondary':'primary';equipBtn.type='button';equipBtn.textContent=active?'装備中':'装備する';equipBtn.disabled=active;
+  equipBtn.addEventListener('click',()=>equip(item.uid));actions.appendChild(equipBtn);
+  const level=Number(item.enhanceLevel)||0,stage=Number(item.breakthroughStage)||0,cap=maxLevel(item),cost=enhancementCost(item);
+  if(level<cap&&cost){
+   const upgradeWrap=document.createElement('div');upgradeWrap.className='gear-action-block';
+   const upgradeBtn=document.createElement('button');upgradeBtn.className='secondary';upgradeBtn.type='button';upgradeBtn.textContent='強化 +'+(level+1);upgradeBtn.disabled=!materialCheck(s,cost);upgradeBtn.addEventListener('click',()=>enhance(item.uid));
+   const costLabel=document.createElement('small');costLabel.textContent='必要：'+costText(cost);
+   upgradeWrap.append(upgradeBtn,costLabel);actions.appendChild(upgradeWrap);
+  }else if(level===cap&&stage<2){
+   const costBreak=breakthroughCosts[stage],breakWrap=document.createElement('div');breakWrap.className='gear-action-block';
+   const breakBtn=document.createElement('button');breakBtn.className='primary';breakBtn.type='button';breakBtn.textContent='段階突破';breakBtn.disabled=!materialCheck(s,costBreak);breakBtn.addEventListener('click',()=>breakthrough(item.uid));
+   const costLabel=document.createElement('small');costLabel.textContent='必要：'+costText(costBreak);
+   breakWrap.append(breakBtn,costLabel);actions.appendChild(breakWrap);
+  }else if(level===cap&&stage===2){
+   const max=document.createElement('small');max.className='gear-max-label';max.textContent='最大強化';actions.appendChild(max);
+  }
+  card.append(main,actions);box.appendChild(card);
  });
 }
 function render(){
@@ -82,14 +126,26 @@ function render(){
 }
 function craft(id){
  const recipe=recipes.find(x=>x.id===id);if(!recipe)return;
- const s=normalize(read());if(!materialCheck(s,recipe)){render();return}
- Object.entries(recipe.materials).forEach(([name,amount])=>{s.materials[name]-=amount;if(s.materials[name]<=0)delete s.materials[name]});
- const item={uid:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),recipeId:id,name:recipe.name,slot:recipe.slot,emoji:recipe.emoji,rarity:recipe.rarity,atk:recipe.atk,def:recipe.def,craftedAt:new Date().toISOString()};
- s.gearInventory.push(item);write(s);render();
+ const s=normalize(read());if(!materialCheck(s,recipe.materials)){render();return}
+ consume(s,recipe.materials);
+ const item={uid:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),recipeId:id,name:recipe.name,slot:recipe.slot,emoji:recipe.emoji,rarity:recipe.rarity,atk:recipe.atk,def:recipe.def,baseAtk:recipe.atk,baseDef:recipe.def,enhanceLevel:0,breakthroughStage:0,craftedAt:new Date().toISOString()};
+ s.gearInventory.push(item);write(s);
 }
 function equip(uid){
  const s=normalize(read()),item=s.gearInventory.find(x=>x.uid===uid);if(!item)return;
- s.gearEquipped[item.slot]=uid;write(s);render();
+ s.gearEquipped[item.slot]=uid;write(s);
+}
+function enhance(uid){
+ const s=normalize(read()),item=s.gearInventory.find(x=>x.uid===uid);if(!item)return;
+ const cost=enhancementCost(item);if(!cost||item.enhanceLevel>=maxLevel(item)||!materialCheck(s,cost))return;
+ consume(s,cost);item.enhanceLevel=(Number(item.enhanceLevel)||0)+1;item.lastEnhancedAt=new Date().toISOString();write(s);
+}
+function breakthrough(uid){
+ const s=normalize(read()),item=s.gearInventory.find(x=>x.uid===uid);if(!item)return;
+ const stage=Number(item.breakthroughStage)||0,level=Number(item.enhanceLevel)||0;
+ if(stage>=2||level!==maxLevel(item))return;
+ const cost=breakthroughCosts[stage];if(!materialCheck(s,cost))return;
+ consume(s,cost);item.breakthroughStage=stage+1;item.breakthroughAt=new Date().toISOString();write(s);
 }
 window.addEventListener('lifequest-state-updated',render);
 render();
