@@ -41,6 +41,7 @@ function itemStats(item){
 function maxLevel(item){return 3+(Number(item.breakthroughStage)||0)*2}
 function totals(s){let atk=5,def=2,count=0;slots.forEach(([id])=>{const item=equippedItem(s,id);if(item){const st=itemStats(item);atk+=st.atk;def+=st.def;count++}});return{atk,def,count,power:atk*2+def*3}}
 function materialCheck(s,cost){return Object.entries(cost).every(([name,amount])=>(Number(s.materials[name])||0)>=amount)}
+function discountedCost(s,cost){const bonus=window.LQAvatar?.getBonuses(s)||{},discount=Math.min(2,Math.max(0,Number(bonus.craftDiscount)||0));return Object.fromEntries(Object.entries(cost).map(([name,amount])=>[name,Math.max(1,(Number(amount)||1)-discount)]))}
 function costText(cost){return Object.entries(cost).map(([name,amount])=>name+' ×'+amount).join(' ／ ')}
 function consume(s,cost){Object.entries(cost).forEach(([name,amount])=>{s.materials[name]=(Number(s.materials[name])||0)-amount;if(s.materials[name]<=0)delete s.materials[name]})}
 function enhancementCost(item){
@@ -69,7 +70,7 @@ function renderSlots(s){
 function renderRecipes(s){
  const box=$('#gearRecipes');box.replaceChildren();
  recipes.forEach(recipe=>{
-  const can=materialCheck(s,recipe.materials),card=document.createElement('article');card.className='recipe-card';
+  const costs=discountedCost(s,recipe.materials),can=materialCheck(s,costs),card=document.createElement('article');card.className='recipe-card';
   const head=document.createElement('div');head.className='recipe-head';
   const icon=document.createElement('span');icon.className='recipe-icon';icon.textContent=recipe.emoji;
   const titleWrap=document.createElement('div');titleWrap.className='recipe-title';
@@ -80,7 +81,7 @@ function renderRecipes(s){
   const desc=document.createElement('p');desc.className='muted recipe-desc';desc.textContent=recipe.description;
   const stats=document.createElement('div');stats.className='recipe-stats';stats.textContent='攻撃力 +'+recipe.atk+'　防御力 +'+recipe.def;
   const mats=document.createElement('div');mats.className='recipe-materials';
-  Object.entries(recipe.materials).forEach(([material,amount])=>{
+  Object.entries(costs).forEach(([material,amount])=>{
    const have=Number(s.materials[material])||0,ok=have>=amount,line=document.createElement('div');
    line.className=ok?'material-ok':'material-short';
    const label=document.createElement('span');label.textContent=material;
@@ -108,14 +109,14 @@ function renderInventory(s){
   const active=s.gearEquipped[item.slot]===item.uid;
   const equipBtn=document.createElement('button');equipBtn.className=active?'secondary':'primary';equipBtn.type='button';equipBtn.textContent=active?'装備中':'装備する';equipBtn.disabled=active;
   equipBtn.addEventListener('click',()=>equip(item.uid));actions.appendChild(equipBtn);
-  const level=Number(item.enhanceLevel)||0,stage=Number(item.breakthroughStage)||0,cap=maxLevel(item),cost=enhancementCost(item);
+  const level=Number(item.enhanceLevel)||0,stage=Number(item.breakthroughStage)||0,cap=maxLevel(item),rawCost=enhancementCost(item),cost=rawCost?discountedCost(s,rawCost):null;
   if(level<cap&&cost){
    const upgradeWrap=document.createElement('div');upgradeWrap.className='gear-action-block';
    const upgradeBtn=document.createElement('button');upgradeBtn.className='secondary';upgradeBtn.type='button';upgradeBtn.textContent='強化 +'+(level+1);upgradeBtn.disabled=!materialCheck(s,cost);upgradeBtn.addEventListener('click',()=>enhance(item.uid));
    const costLabel=document.createElement('small');costLabel.textContent='必要：'+costText(cost);
    upgradeWrap.append(upgradeBtn,costLabel);actions.appendChild(upgradeWrap);
   }else if(level===cap&&stage<2){
-   const costBreak=breakthroughCosts[stage],breakWrap=document.createElement('div');breakWrap.className='gear-action-block';
+   const costBreak=discountedCost(s,breakthroughCosts[stage]),breakWrap=document.createElement('div');breakWrap.className='gear-action-block';
    const breakBtn=document.createElement('button');breakBtn.className='primary';breakBtn.type='button';breakBtn.textContent='段階突破';breakBtn.disabled=!materialCheck(s,costBreak);breakBtn.addEventListener('click',()=>breakthrough(item.uid));
    const costLabel=document.createElement('small');costLabel.textContent='必要：'+costText(costBreak);
    breakWrap.append(breakBtn,costLabel);actions.appendChild(breakWrap);
@@ -132,8 +133,8 @@ function render(){
 }
 function craft(id){
  const recipe=recipes.find(x=>x.id===id);if(!recipe)return;
- const s=normalize(read());if(!materialCheck(s,recipe.materials)){render();return}
- consume(s,recipe.materials);
+ const s=normalize(read());const cost=discountedCost(s,recipe.materials);if(!materialCheck(s,cost)){render();return}
+ consume(s,cost);
  const item={uid:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),recipeId:id,name:recipe.name,slot:recipe.slot,emoji:recipe.emoji,rarity:recipe.rarity,element:recipe.element||null,atk:recipe.atk,def:recipe.def,baseAtk:recipe.atk,baseDef:recipe.def,enhanceLevel:0,breakthroughStage:0,craftedAt:new Date().toISOString()};
  s.gearInventory.push(item);write(s);
 }
@@ -143,14 +144,14 @@ function equip(uid){
 }
 function enhance(uid){
  const s=normalize(read()),item=s.gearInventory.find(x=>x.uid===uid);if(!item)return;
- const cost=enhancementCost(item);if(!cost||item.enhanceLevel>=maxLevel(item)||!materialCheck(s,cost))return;
+ const rawCost=enhancementCost(item),cost=rawCost?discountedCost(s,rawCost):null;if(!cost||item.enhanceLevel>=maxLevel(item)||!materialCheck(s,cost))return;
  consume(s,cost);item.enhanceLevel=(Number(item.enhanceLevel)||0)+1;item.lastEnhancedAt=new Date().toISOString();write(s);
 }
 function breakthrough(uid){
  const s=normalize(read()),item=s.gearInventory.find(x=>x.uid===uid);if(!item)return;
  const stage=Number(item.breakthroughStage)||0,level=Number(item.enhanceLevel)||0;
  if(stage>=2||level!==maxLevel(item))return;
- const cost=breakthroughCosts[stage];if(!materialCheck(s,cost))return;
+ const cost=discountedCost(s,breakthroughCosts[stage]);if(!materialCheck(s,cost))return;
  consume(s,cost);item.breakthroughStage=stage+1;item.breakthroughAt=new Date().toISOString();write(s);
 }
 window.addEventListener('lifequest-state-updated',render);
