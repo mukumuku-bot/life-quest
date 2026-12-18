@@ -48,6 +48,251 @@ const creatures=[
  {name:'森の守護獣',rarity:'超レア',icon:'🦁',element:'地',weakness:'炎',resistance:'地',habitat:'深淵樹海',weight:10},
  {name:'樹海の古王',rarity:'伝説',icon:'🐉',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:1}
 ];
+const monsterBehaviors={
+  "森林ウサギ": {
+    "name": "群れの連携",
+    "pattern": "群れで散開し、追跡者を翻弄する",
+    "chance": 0.38,
+    "count": 2,
+    "material": 0,
+    "xp": 0
+  },
+  "森の猟犬": {
+    "name": "包囲追撃",
+    "pattern": "仲間と連携して獲物を追い込む",
+    "chance": 0.32,
+    "count": 1,
+    "material": 1,
+    "xp": 0
+  },
+  "古樹の月狐": {
+    "name": "月影の幻惑",
+    "pattern": "幻影で狩猟隊を惑わせる",
+    "chance": 0.28,
+    "count": 0,
+    "material": 0,
+    "xp": 10,
+    "drop": "月光キノコ"
+  },
+  "苔角トカゲ": {
+    "name": "苔岩の防壁",
+    "pattern": "苔と岩をまとい、攻撃を受け流す",
+    "chance": 0.34,
+    "count": -1,
+    "material": 2,
+    "xp": 0
+  },
+  "霧沼ガエル": {
+    "name": "毒霧の散布",
+    "pattern": "毒霧で視界を奪い、素材を守る",
+    "chance": 0.3,
+    "count": -1,
+    "material": 2,
+    "xp": 0
+  },
+  "沼底の大蛇": {
+    "name": "泥沼の締め付け",
+    "pattern": "泥の中から獲物を締め上げる",
+    "chance": 0.3,
+    "count": -1,
+    "material": 3,
+    "xp": 0
+  },
+  "砂岩モグラ": {
+    "name": "地中潜航",
+    "pattern": "地中へ潜り、狩猟隊を翻弄する",
+    "chance": 0.35,
+    "count": -1,
+    "material": 1,
+    "xp": 0,
+    "drop": "赤岩の結晶"
+  },
+  "巨大イノシシ": {
+    "name": "猪突猛進",
+    "pattern": "地面を砕く突進で群れを押し返す",
+    "chance": 0.38,
+    "count": 2,
+    "material": 0,
+    "xp": 0
+  },
+  "灼熱サソリ": {
+    "name": "灼熱の毒針",
+    "pattern": "熱を帯びた毒針で反撃する",
+    "chance": 0.32,
+    "count": -1,
+    "material": 1,
+    "xp": 0,
+    "drop": "火蜥蜴の鱗"
+  },
+  "星明かりウサギ": {
+    "name": "星光の跳躍",
+    "pattern": "星明かりをまとって素早く跳ね回る",
+    "chance": 0.35,
+    "count": 1,
+    "material": 0,
+    "xp": 5
+  },
+  "星風フクロウ": {
+    "name": "風切り急降下",
+    "pattern": "上空から鋭い急降下を仕掛ける",
+    "chance": 0.32,
+    "count": 1,
+    "material": 0,
+    "xp": 0
+  },
+  "翠眼の梟竜": {
+    "name": "翠風ブレス",
+    "pattern": "旋回しながら風のブレスを放つ",
+    "chance": 0.3,
+    "count": 2,
+    "material": 0,
+    "xp": 5
+  },
+  "流星の大鷹": {
+    "name": "流星急襲",
+    "pattern": "流星のような速度で獲物を攫う",
+    "chance": 0.24,
+    "count": 3,
+    "material": 0,
+    "xp": 10
+  },
+  "ルーン甲虫": {
+    "name": "符文硬化",
+    "pattern": "古代文字を光らせ、外殻を硬化する",
+    "chance": 0.34,
+    "count": -1,
+    "material": 2,
+    "xp": 0,
+    "drop": "遺跡守衛の歯車"
+  },
+  "遺跡ゴーレム": {
+    "name": "古代防壁",
+    "pattern": "石壁を展開して攻撃を遮断する",
+    "chance": 0.34,
+    "count": -1,
+    "material": 3,
+    "xp": 0
+  },
+  "古代角獣": {
+    "name": "角槍の突進",
+    "pattern": "巨大な角で正面から突き崩す",
+    "chance": 0.32,
+    "count": 2,
+    "material": 0,
+    "xp": 0
+  },
+  "時詠みの守衛": {
+    "name": "時空の遅延",
+    "pattern": "周囲の時間を歪めて動きを鈍らせる",
+    "chance": 0.25,
+    "count": -1,
+    "material": 1,
+    "xp": 15,
+    "drop": "時詠みの歯車"
+  },
+  "雪原ウサギ": {
+    "name": "雪煙ステップ",
+    "pattern": "雪煙を巻き上げて追跡をかわす",
+    "chance": 0.35,
+    "count": -1,
+    "material": 1,
+    "xp": 0,
+    "drop": "氷壁の魔獣牙"
+  },
+  "白霜オオカミ": {
+    "name": "氷牙の連携",
+    "pattern": "群れで連携し、氷牙の追撃を行う",
+    "chance": 0.34,
+    "count": 2,
+    "material": 0,
+    "xp": 0
+  },
+  "氷角ラム": {
+    "name": "氷角の反撃",
+    "pattern": "氷の角を立てて突進する",
+    "chance": 0.32,
+    "count": 1,
+    "material": 1,
+    "xp": 0
+  },
+  "氷晶ワイバーン": {
+    "name": "氷晶の滑空",
+    "pattern": "氷の翼で狩猟隊の頭上を旋回する",
+    "chance": 0.26,
+    "count": -1,
+    "material": 2,
+    "xp": 10
+  },
+  "珊瑚ガニ": {
+    "name": "珊瑚の甲殻",
+    "pattern": "珊瑚の殻に隠れて身を守る",
+    "chance": 0.36,
+    "count": -1,
+    "material": 2,
+    "xp": 0
+  },
+  "風切りカモメ": {
+    "name": "潮風の攪乱",
+    "pattern": "潮風を起こし、狩猟隊を分断する",
+    "chance": 0.34,
+    "count": -1,
+    "material": 1,
+    "xp": 0,
+    "drop": "嵐珠"
+  },
+  "嵐甲の海亀": {
+    "name": "嵐甲シェルター",
+    "pattern": "嵐を帯びた甲羅で攻撃を受け止める",
+    "chance": 0.3,
+    "count": -1,
+    "material": 3,
+    "xp": 0
+  },
+  "暴風海蛇": {
+    "name": "暴風の渦潮",
+    "pattern": "渦潮を巻き起こして狩猟隊を翻弄する",
+    "chance": 0.25,
+    "count": -1,
+    "material": 2,
+    "xp": 15,
+    "drop": "嵐珠"
+  },
+  "影鹿": {
+    "name": "影渡り",
+    "pattern": "影から影へ移動して追跡をかわす",
+    "chance": 0.36,
+    "count": -1,
+    "material": 1,
+    "xp": 5,
+    "drop": "影森の獣皮"
+  },
+  "深淵猟犬": {
+    "name": "闇夜の追跡",
+    "pattern": "暗闇から一斉に襲いかかる",
+    "chance": 0.34,
+    "count": 2,
+    "material": 1,
+    "xp": 0
+  },
+  "森の守護獣": {
+    "name": "森王の咆哮",
+    "pattern": "咆哮で周囲の獣を呼び寄せる",
+    "chance": 0.32,
+    "count": 3,
+    "material": 0,
+    "xp": 10,
+    "drop": "深緑核・影樹皮"
+  },
+  "樹海の古王": {
+    "name": "古王の黒曜呪印",
+    "pattern": "黒曜の呪印で狩猟隊を消耗させる",
+    "chance": 0.28,
+    "count": -2,
+    "material": 2,
+    "xp": 25,
+    "drop": "古王の黒曜片"
+  }
+};
 const byName=Object.fromEntries(creatures.map(m=>[m.name,m]));
 const byRegion=Object.fromEntries(regions.map(r=>[r.name,r]));
 const effects={
