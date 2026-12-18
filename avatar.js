@@ -89,20 +89,52 @@ function avatarSvg(s,avatar){
   : a.hair==='tied'
    ? '<path d="M83 78 Q104 66 116 82 L110 96 L87 94 Z M151 76 L164 79 L154 101 L143 92 Z" fill="'+hair+'"/>'
    : '<path d="M80 82 Q102 67 119 78 Q136 66 158 83 L149 95 Q137 86 123 91 Q102 83 89 99 Z" fill="'+hair+'"/>';
- const headArmor=eq.head?'<path d="M78 78 Q78 23 120 22 Q163 24 163 78 L150 73 L145 57 L95 57 L90 74 Z" fill="#9ba9a2" stroke="'+trim+'" stroke-width="5"/><path d="M111 28 L120 17 L129 28" fill="none" stroke="'+trim+'" stroke-width="4"/>':'';
- const bodyArmor=eq.body?'<path d="M80 133 Q120 116 160 133 L151 207 Q120 222 89 207 Z" fill="#788c87" stroke="'+trim+'" stroke-width="5"/><path d="M98 145 L120 160 L142 145 M120 160 L120 205" fill="none" stroke="#d9c28a" stroke-width="3"/>':'';
- const armArmor=eq.arms?'<path d="M56 146 L70 150 L78 194 L64 202 Z M170 146 L184 150 L176 202 L162 194 Z" fill="#8d9b96" stroke="'+trim+'" stroke-width="3"/>':'';
- const legArmor=eq.legs?'<path d="M78 211 L111 214 L105 258 L72 258 Z M129 214 L162 211 L168 258 L135 258 Z" fill="#8d9b96" stroke="'+trim+'" stroke-width="3"/>':'';
- const accessory=eq.accessory?'<path d="M103 143 L120 164 L137 143" fill="none" stroke="'+trim+'" stroke-width="4"/><path d="M120 161 L129 171 L120 183 L111 171 Z" fill="#6dc5bc" stroke="'+trim+'" stroke-width="3"/>':'';
- const weapon=eq.weapon;
- const weaponEmoji=weapon?.emoji||({warrior:'⚔️',ranger:'🏹',mage:'🪄',alchemist:'⚗️'}[a.job]||'⚔️');
- const weaponBadge='<g transform="translate(171 125)"><circle cx="0" cy="0" r="23" fill="#15241f" stroke="'+trim+'" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-size="24">'+escapeXml(weaponEmoji)+'</text></g>';
- const weaponName=weapon?.name||({warrior:'訓練剣',ranger:'狩猟弓',mage:'魔術杖',alchemist:'錬金フラスコ'}[a.job]||'武器');
+ const rarityColor={'一般':'#aab6b0','希少':'#7fc49a','レア':'#73b9e7','超レア':'#c49aef','伝説':'#f1c86d'};
+ const metal=item=>rarityColor[item?.rarity]||'#9ba9a2';
+ const glowItems=Object.values(eq).filter(item=>item&&['超レア','伝説'].includes(item.rarity));
+ const glowColor=glowItems.some(item=>item.rarity==='伝説')?'#f1c86d':'#c49aef';
+ const rarityAura=glowItems.length?'<g opacity=".65"><circle cx="120" cy="126" r="103" fill="none" stroke="'+glowColor+'" stroke-width="2" stroke-dasharray="4 8"/><path d="M35 118 L43 108 L51 118 L43 128 Z M189 77 L197 67 L205 77 L197 87 Z M183 224 L191 214 L199 224 L191 234 Z" fill="'+glowColor+'"/></g>':'';
+ const headColor=metal(eq.head);
+ const headArmor=!eq.head?'':eq.head.recipeId==='guardian_crown'
+  ? '<path d="M76 78 L82 42 L99 59 L120 21 L141 59 L158 42 L164 78 L150 86 L90 86 Z" fill="#b68a3d" stroke="'+headColor+'" stroke-width="5"/><path d="M120 31 L120 74 M93 55 L103 77 M147 55 L137 77" stroke="#f6df9c" stroke-width="3"/><circle cx="120" cy="55" r="8" fill="#69d3bd" stroke="#fff0b5" stroke-width="2"/>'
+  : eq.head.recipeId==='moss_helm'
+   ? '<path d="M78 82 Q74 39 120 30 Q166 39 162 82 L148 91 L92 91 Z" fill="#788c76" stroke="'+headColor+'" stroke-width="5"/><path d="M83 67 L59 42 L75 83 M157 67 L181 42 L165 83" fill="#a6b68d" stroke="'+headColor+'" stroke-width="4"/><path d="M94 55 Q120 43 146 55" fill="none" stroke="#d4dfb7" stroke-width="4"/>'
+   : '<path d="M78 78 Q78 23 120 22 Q163 24 163 78 L150 73 L145 57 L95 57 L90 74 Z" fill="#71827e" stroke="'+headColor+'" stroke-width="5"/><path d="M111 28 L120 17 L129 28" fill="none" stroke="'+headColor+'" stroke-width="4"/><path d="M91 72 L149 72" stroke="#d8e2dd" stroke-width="3"/>';
+ const bodyColor=metal(eq.body);
+ const bodyArmor=!eq.body?'':eq.body.recipeId==='boar_armor'
+  ? '<path d="M80 133 Q120 116 160 133 L151 207 Q120 222 89 207 Z" fill="#805b43" stroke="'+bodyColor+'" stroke-width="5"/><path d="M89 143 L111 151 L105 186 L91 190 Z M151 143 L129 151 L135 186 L149 190 Z" fill="#b08a61" stroke="#47392e" stroke-width="3"/><path d="M98 145 L120 160 L142 145 L140 204 L100 204 Z" fill="#614b3d" stroke="'+bodyColor+'" stroke-width="3"/><path d="M98 147 L120 162 L142 147 M120 162 L120 205" fill="none" stroke="#e2c48b" stroke-width="4"/><path d="M84 137 L74 128 L91 126 M156 137 L166 128 L149 126" fill="#e4d0a3" stroke="'+bodyColor+'" stroke-width="3"/>'
+  : '<path d="M80 133 Q120 116 160 133 L151 207 Q120 222 89 207 Z" fill="#788c87" stroke="'+bodyColor+'" stroke-width="5"/><path d="M98 145 L120 160 L142 145 M120 160 L120 205" fill="none" stroke="#d9c28a" stroke-width="3"/>';
+ const armColor=metal(eq.arms);
+ const armArmor=!eq.arms?'':eq.arms.recipeId==='hound_gauntlet'
+  ? '<path d="M56 146 L70 150 L78 194 L64 202 Z M170 146 L184 150 L176 202 L162 194 Z" fill="#596c75" stroke="'+armColor+'" stroke-width="4"/><path d="M62 162 L75 171 L70 191 L58 187 Z M178 162 L165 171 L170 191 L182 187 Z" fill="#a6d2dc" stroke="#536d79" stroke-width="2"/><path d="M59 146 L52 135 L68 141 M181 146 L188 135 L172 141" fill="none" stroke="'+armColor+'" stroke-width="4"/>'
+  : '<path d="M56 146 L70 150 L78 194 L64 202 Z M170 146 L184 150 L176 202 L162 194 Z" fill="#8d9b96" stroke="'+armColor+'" stroke-width="3"/>';
+ const legColor=metal(eq.legs);
+ const legArmor=!eq.legs?'':eq.legs.recipeId==='frost_greaves'
+  ? '<path d="M78 211 L111 214 L105 258 L72 258 Z M129 214 L162 211 L168 258 L135 258 Z" fill="#7ab8cf" stroke="'+legColor+'" stroke-width="4"/><path d="M80 220 L105 225 L99 248 L77 249 Z M135 225 L160 220 L163 249 L141 248 Z" fill="#c8f2f6" stroke="#4f91ac" stroke-width="2"/><path d="M84 216 L96 204 L103 218 M156 216 L144 204 L137 218" fill="#e4fbff" stroke="'+legColor+'" stroke-width="2"/>'
+  : '<path d="M78 211 L111 214 L105 258 L72 258 Z M129 214 L162 211 L168 258 L135 258 Z" fill="#8d9b96" stroke="'+legColor+'" stroke-width="3"/>';
+ const accessoryColor=metal(eq.accessory);
+ const accessory=!eq.accessory?'':eq.accessory.recipeId==='relic_ring'
+  ? '<path d="M102 145 Q120 164 138 145" fill="none" stroke="'+accessoryColor+'" stroke-width="4"/><circle cx="120" cy="167" r="9" fill="none" stroke="#e9d69b" stroke-width="3"/><circle cx="120" cy="167" r="4" fill="#8bc6e4"/>'
+  : '<path d="M103 143 L120 164 L137 143" fill="none" stroke="'+accessoryColor+'" stroke-width="4"/><path d="M120 161 L130 173 L120 188 L110 173 Z" fill="#6dc5bc" stroke="'+accessoryColor+'" stroke-width="3"/><path d="M120 166 L120 181" stroke="#e7ffff" stroke-width="2"/>';
+ const weapon=eq.weapon,weaponColor=metal(weapon);
+ const weaponGraphic=(()=>{
+  if(!weapon)return '<g transform="translate(181 190) rotate(25)"><path d="M0 12 L-4 -26 L0 -34 L4 -26 L4 12 Z" fill="#d3d8d2" stroke="'+trim+'" stroke-width="2"/><path d="M-11 7 L11 7 L8 12 L-8 12 Z" fill="'+trim+'"/><path d="M0 12 L0 30" stroke="#835c45" stroke-width="5"/></g>';
+  const id=weapon.recipeId;
+  if(id==='ancient_king_blade')return '<g transform="translate(181 191) rotate(22)"><path d="M0 -43 L17 -13 L11 15 L0 27 L-11 15 L-17 -13 Z" fill="#f0d17a" stroke="'+weaponColor+'" stroke-width="4"/><path d="M0 -35 L7 -12 L0 5 L-7 -12 Z" fill="#fff4c1"/><path d="M-15 17 L15 17 L11 24 L-11 24 Z" fill="#b58a43" stroke="#f5dda0" stroke-width="2"/><path d="M0 24 L0 44" stroke="#5a453e" stroke-width="7"/><circle cx="0" cy="-12" r="5" fill="#fff5cb"/></g>';
+  if(id==='ember_sabre')return '<g transform="translate(181 191) rotate(24)"><path d="M0 23 Q-17 -2 -5 -40 Q7 -25 8 -11 Q21 -5 8 23 Z" fill="#ef794b" stroke="#ffc06c" stroke-width="3"/><path d="M1 15 Q-5 -4 2 -25 Q10 -3 1 15" fill="#ffe5a0"/><path d="M-11 18 L12 18 L9 24 L-8 24 Z" fill="#8b563e"/><path d="M0 24 L0 43" stroke="#5b4036" stroke-width="6"/></g>';
+  if(id==='storm_lance')return '<g transform="translate(181 191) rotate(18)"><path d="M0 -50 L12 -25 L0 -12 L-12 -25 Z" fill="#f6e68c" stroke="'+weaponColor+'" stroke-width="3"/><path d="M0 -14 L0 43" stroke="#a57b4f" stroke-width="6"/><path d="M0 -47 L0 -19" stroke="#fff" stroke-width="2"/><path d="M-8 17 L8 17" stroke="'+weaponColor+'" stroke-width="3"/></g>';
+  if(id==='frostbite_edge')return '<g transform="translate(181 191) rotate(22)"><path d="M0 -48 L14 -20 L9 10 L0 24 L-9 10 L-14 -20 Z" fill="#9fe5f1" stroke="'+weaponColor+'" stroke-width="3"/><path d="M0 -42 L3 -8 L0 17 L-5 -12 Z" fill="#f1ffff"/><path d="M-12 18 L12 18 L8 24 L-8 24 Z" fill="#9caeb4"/><path d="M0 24 L0 43" stroke="#5f7d8e" stroke-width="6"/></g>';
+  if(id==='venom_fang')return '<g transform="translate(181 191) rotate(25)"><path d="M0 24 Q-12 -2 0 -43 Q18 -22 8 9 Z" fill="#80b66d" stroke="'+weaponColor+'" stroke-width="3"/><path d="M3 12 Q13 -14 4 -31" fill="none" stroke="#d7f0a5" stroke-width="3"/><path d="M-10 18 L11 18 L8 24 L-8 24 Z" fill="#554d43"/><path d="M0 24 L0 43" stroke="#5e764d" stroke-width="6"/></g>';
+  if(id==='rootbreaker_axe')return '<g transform="translate(181 191) rotate(22)"><path d="M0 -36 L4 32" stroke="#79533a" stroke-width="8"/><path d="M2 -32 Q-30 -50 -25 -12 Q-12 -2 3 -13 Q18 -2 30 -16 Q35 -48 2 -32 Z" fill="#9aaba0" stroke="'+weaponColor+'" stroke-width="4"/><path d="M-22 -18 Q-8 -27 1 -20 Q15 -28 27 -20" fill="none" stroke="#d8e5d7" stroke-width="3"/></g>';
+  if(id==='dusk_reaper')return '<g transform="translate(181 191) rotate(18)"><path d="M0 -34 L0 43" stroke="#66536f" stroke-width="7"/><path d="M0 -36 Q-8 -63 20 -58 Q42 -53 32 -29 Q18 -11 2 -18 Q18 -31 22 -44 Q5 -46 0 -36 Z" fill="#5e477a" stroke="'+weaponColor+'" stroke-width="4"/><path d="M3 -34 Q17 -54 29 -45" fill="none" stroke="#e8c8ff" stroke-width="3"/><circle cx="7" cy="-27" r="5" fill="#b98be8"/></g>';
+  if(id==='branch_fang')return '<g transform="translate(181 191) rotate(25)"><path d="M0 22 L-9 -16 L0 -37 L9 -16 Z" fill="#d7ded1" stroke="'+weaponColor+'" stroke-width="3"/><path d="M-10 12 L10 12 L7 19 L-7 19 Z" fill="#9b754a"/><path d="M0 19 L0 40" stroke="#76523c" stroke-width="6"/></g>';
+  return '<g transform="translate(181 191) rotate(25)"><path d="M0 22 L-10 -15 L0 -38 L10 -15 Z" fill="#d4dfdc" stroke="'+weaponColor+'" stroke-width="3"/><path d="M-12 14 L12 14 L8 21 L-8 21 Z" fill="'+trim+'"/><path d="M0 21 L0 42" stroke="#795940" stroke-width="6"/></g>';
+ })();
  const moodBrows=a.style==='brave'?'M99 80 L113 84 M127 84 L141 80':a.style==='mysterious'?'M99 81 Q106 76 113 81 M127 81 Q134 76 141 81':'M99 82 Q106 79 113 82 M127 82 Q134 79 141 82';
  const outfit='<path d="M88 126 Q120 111 152 126 L174 216 Q120 245 66 216 Z" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/><path d="M120 130 L120 222" stroke="'+trim+'" stroke-width="3"/><path d="M87 142 L65 158 L48 221 L65 228 L91 176 M153 142 L175 158 L192 221 L175 228 L149 176" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="'+escapeXml((races[a.race]||races.human).name)+'の冒険者アバター">'+
  '<rect x="7" y="7" width="226" height="266" rx="24" fill="#20352e" stroke="#59715c" stroke-width="2"/>'+
- '<circle cx="120" cy="108" r="91" fill="#314a3c"/><path d="M25 232 Q120 180 215 232 L215 272 L25 272 Z" fill="#182823"/>'+
+ '<circle cx="120" cy="108" r="91" fill="#314a3c"/><path d="M25 232 Q120 180 215 232 L215 272 L25 272 Z" fill="#182823"/>'+rarityAura+
  tail+
  '<path d="M69 252 L91 204 L117 210 L112 265 L70 265 Z M123 210 L149 204 L171 252 L170 265 L128 265 Z" fill="#3c4142" stroke="#9a9b83" stroke-width="3"/>'+
  outfit+
@@ -117,7 +149,7 @@ function avatarSvg(s,avatar){
  '<ellipse cx="106" cy="91" rx="5" ry="6" fill="'+eye+'"/><ellipse cx="134" cy="91" rx="5" ry="6" fill="'+eye+'"/><circle cx="107" cy="90" r="1.8" fill="#fff"/><circle cx="135" cy="90" r="1.8" fill="#fff"/>'+
  '<path d="M120 93 L116 107 L122 109" fill="none" stroke="#a57961" stroke-width="2" stroke-linecap="round"/>'+
  (a.style==='cheerful'?'<path d="M108 116 Q120 130 132 116" fill="none" stroke="#9b5554" stroke-width="3" stroke-linecap="round"/>':'<path d="M110 119 Q120 124 130 119" fill="none" stroke="#9b5554" stroke-width="3" stroke-linecap="round"/>')+
- beard+accessory+weaponBadge+
+ beard+accessory+weaponGraphic+
  (eq.head?'<text x="120" y="42" text-anchor="middle" font-size="12" fill="#fff">◆</text>':'')+
  '<rect x="17" y="240" width="206" height="23" rx="11" fill="#101b17" opacity=".88"/><text x="120" y="256" text-anchor="middle" font-size="10" fill="#e8d6a5">'+escapeXml((races[a.race]||races.human).name+' / '+(classes[a.job]||classes.warrior).name)+'</text>'+
  '</svg>';
