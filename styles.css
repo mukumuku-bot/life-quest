@@ -47,3 +47,31 @@
 .lq-rarity-legendary{opacity:1;animation-duration:1.35s;filter:drop-shadow(0 0 9px #f1c86d) drop-shadow(0 0 15px currentColor)}
 @keyframes lq-element-pulse{0%,100%{opacity:.48}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.lq-weapon-effect{animation:none;opacity:.9}}
+
+
+/* Quiet, one-shot hunt action feedback */
+.hunt-action-stage{display:none;margin-top:12px}
+.hunt-action-stage.is-active{display:block}
+.hunt-action-card{--hunt-accent:#aabbb2;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#101b18}
+.hunt-action-card.element-fire{--hunt-accent:#d99463}
+.hunt-action-card.element-ice{--hunt-accent:#9bdce9}
+.hunt-action-card.element-lightning{--hunt-accent:#e3d47d}
+.hunt-action-card.element-poison{--hunt-accent:#9ac77c}
+.hunt-action-card.element-wind{--hunt-accent:#98cbb7}
+.hunt-action-card.element-earth{--hunt-accent:#bca77d}
+.hunt-action-card.element-light{--hunt-accent:#e8dba6}
+.hunt-action-card.element-dark{--hunt-accent:#b09aca}
+.hunt-action-header{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:11px}
+.hunt-action-header strong{color:var(--text);font-weight:600}
+.hunt-action-header span{color:var(--hunt-accent);text-align:right}
+.hunt-action-track{display:grid;grid-template-columns:1fr minmax(50px,.8fr) 1fr;align-items:center;gap:12px;min-height:58px;margin:5px 0}
+.hunt-action-weapon,.hunt-action-target{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.hunt-action-weapon-glyph{display:block;font-size:25px;line-height:1.2;transform-origin:65% 70%;animation:lq-hunt-swing .56s ease-out both}
+.hunt-action-target-glyph{display:block;font-size:24px;line-height:1.2;animation:lq-hunt-recoil .48s .12s ease-out both}
+.hunt-action-weapon small,.hunt-action-target small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+.hunt-action-trail{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--hunt-accent),transparent);opacity:0;transform:scaleX(.15);animation:lq-hunt-trail .5s .08s ease-out forwards}
+.hunt-action-footer{padding-top:7px;border-top:1px solid #ffffff0d;color:var(--muted);font-size:10px;text-align:right}
+@keyframes lq-hunt-swing{0%{transform:translateX(-3px) rotate(-18deg)}55%{transform:translateX(4px) rotate(22deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes lq-hunt-recoil{0%,100%{transform:translateX(0)}45%{transform:translateX(3px)}}
+@keyframes lq-hunt-trail{0%{opacity:0;transform:scaleX(.15)}35%{opacity:.8}100%{opacity:.2;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.hunt-action-weapon-glyph,.hunt-action-target-glyph,.hunt-action-trail{animation:none;opacity:1;transform:none}}
