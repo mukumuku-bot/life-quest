@@ -9,7 +9,7 @@
 <header class="topbar"><a class="brand" href="#"><span class="brand-mark">✦</span> LIFE QUEST</a><div class="top-meta"><span id="today"></span><span class="level-pill">冒険者 Lv.<b id="level">1</b></span></div></header>
 <main>
 <section class="hero panel"><div><p class="eyebrow">YOUR REAL LIFE, YOUR ADVENTURE</p><h1>今日の努力を、<em>冒険の力に。</em></h1><p class="muted">勉強した時間が探索時間になり、毎日の達成が討伐のチャンスになる。</p></div><div class="hero-stats"><div><small>報酬ポイント</small><strong id="points">0</strong></div><div><small>討伐権</small><strong id="tickets">0</strong></div><div><small>探索時間</small><strong id="explore">0分</strong></div></div></section>
-<nav class="tabs"><button class="tab active" data-tab="daily">デイリー</button><button class="tab" data-tab="weekly">週間計画</button><button class="tab" data-tab="weekend">週末イベント</button><button class="tab" data-tab="explore">探索</button><button class="tab" data-tab="hunt">討伐</button><button class="tab" data-tab="collection">図鑑・素材</button><button class="tab" data-tab="hero">冒険者</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="daily">デイリー</button><button class="tab" data-tab="weekly">週間計画</button><button class="tab" data-tab="weekend">週末イベント</button><button class="tab" data-tab="explore">探索</button><button class="tab" data-tab="hunt">討伐</button><button class="tab" data-tab="collection">図鑑・素材</button><button class="tab" data-tab="gear">装備・工房</button><button class="tab" data-tab="hero">冒険者</button></nav>
 <section id="daily" class="view active">
 <div class="section-head"><div><p class="eyebrow">DAILY QUEST</p><h2>今日の時間を記録</h2></div><button class="primary" id="saveDay">今日の記録を保存</button></div>
 <div class="notice">時間は分単位で入力。日付ごとに保存され、達成報酬はルールに従って自動計算されます。</div>
@@ -52,11 +52,24 @@
 <div class="section-head"><div><p class="eyebrow">FIELD GUIDE</p><h2>発見した生き物と素材</h2></div></div>
 <div class="rarity-grid" id="bestiary"></div><h3>素材ポーチ</h3><div class="panel" id="materials">まだ素材はありません。</div>
 </section>
+<section id="gear" class="view">
+<div class="section-head"><div><p class="eyebrow">EQUIPMENT & FORGE</p><h2>装備と工房</h2></div></div>
+<div class="panel gear-overview">
+<div class="gear-power"><small>総合装備能力</small><strong id="gearPower">0</strong><span>GEAR SCORE</span></div>
+<div class="gear-stats"><div><small>攻撃力</small><strong id="gearAttack">5</strong></div><div><small>防御力</small><strong id="gearDefense">2</strong></div><div><small>装備数</small><strong id="gearCount">0 / 6</strong></div></div>
+</div>
+<h3>装備中</h3><div class="gear-slots" id="gearSlots"></div>
+<div class="section-head gear-subhead"><div><p class="eyebrow">FORGE RECIPES</p><h2>装備を製作する</h2></div></div>
+<p class="muted">探索で集めた地域素材と、討伐で獲得したモンスター素材を組み合わせて製作します。製作した装備は所持品に入り、いつでも付け替えられます。</p>
+<div class="recipe-grid" id="gearRecipes"></div>
+<div class="section-head gear-subhead"><div><p class="eyebrow">INVENTORY</p><h2>装備品バッグ</h2></div><span class="level-pill" id="gearInventoryCount">0 個</span></div>
+<div class="gear-inventory" id="gearInventory"></div>
+</section>
 <section id="hero" class="view">
 <div class="section-head"><div><p class="eyebrow">ADVENTURER</p><h2>冒険者プロフィール</h2></div></div>
 <div class="panel hero-profile"><div class="avatar">🧭</div><div><h3 id="heroName">名もなき冒険者</h3><p class="muted">自分だけの外見・装備・スキルを育てていく。</p><label>冒険者名 <input id="nameInput" maxlength="20" placeholder="名前を入力"></label><button class="secondary" id="saveName">名前を保存</button></div></div>
 <div class="panel"><h3>成長状況</h3><div class="progress"><span id="xpBar"></span></div><p class="muted" id="xpText">0 / 100 XP</p><p class="muted">レベルや装備の詳細な成長システムは今後のアップデートで拡張予定。</p></div>
 </section>
 </main><footer>努力は記録され、冒険になる。 <span> LQ · prototype 0.1</span></footer>
-<script src="app.js"></script><script src="weekly.js"></script><script src="weekend.js"></script><script src="startup.js"></script>
+<script src="app.js"></script><script src="weekly.js"></script><script src="weekend.js"></script><script src="startup.js"></script><script src="equipment.js"></script>
 </body></html>
