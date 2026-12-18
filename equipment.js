@@ -16,6 +16,8 @@ const recipes=[
 {id:'storm_lance',name:'雷鳴の槍',slot:'weapon',emoji:'⚡',element:'雷',rarity:'レア',atk:7,def:1,description:'風紋珊瑚を導体にした雷属性の槍。水や飛竜に強い。',materials:{'潮貝・風紋珊瑚':6,'森の猟犬の討伐素材':3}},
 {id:'frostbite_edge',name:'氷牙の刃',slot:'weapon',emoji:'❄️',element:'氷',rarity:'レア',atk:7,def:1,description:'白霜山脈の氷晶で鍛えた刃。地を這う獣に強い。',materials:{'氷晶・白獣毛':6,'翠眼の梟竜の討伐素材':2}},
 {id:'venom_fang',name:'毒牙の短剣',slot:'weapon',emoji:'☠️',element:'毒',rarity:'超レア',atk:10,def:0,description:'湿原の毒草と古代角獣の牙を合わせた暗殺剣。',materials:{'霧露草・湿原泥':8,'古代角獣の討伐素材':2}},
+{id:'rootbreaker_axe',name:'大地砕きの斧',slot:'weapon',emoji:'🪓',element:'地',rarity:'超レア',atk:11,def:2,description:'古代角獣の角と赤岩の鉱石を鍛えた重斧。地属性の破甲効果を宿す。',materials:{'赤鉄鉱・岩甲殻':10,'古代角獣の討伐素材':2}},
+{id:'dusk_reaper',name:'宵闇の鎌',slot:'weapon',emoji:'🌑',element:'闇',rarity:'伝説',atk:13,def:1,description:'深淵樹海の影を刃に封じた伝説の鎌。呪印の力を宿す。',materials:{'深緑核・影樹皮':10,'樹海の古王の討伐素材':1}},
 ]; 
 const rarityClass={'一般':'common','希少':'uncommon','レア':'rare','超レア':'epic','伝説':'legendary'};
 const rarityFactor={'一般':1,'希少':1.2,'レア':1.4,'超レア':1.7,'伝説':2};
