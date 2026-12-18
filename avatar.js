@@ -132,6 +132,22 @@ function avatarSvg(s,avatar){
   if(id==='branch_fang')return '<g transform="translate(181 191) rotate(25)"><path d="M0 22 L-9 -16 L0 -37 L9 -16 Z" fill="#d7ded1" stroke="'+weaponColor+'" stroke-width="3"/><path d="M-10 12 L10 12 L7 19 L-7 19 Z" fill="#9b754a"/><path d="M0 19 L0 40" stroke="#76523c" stroke-width="6"/></g>';
   return '<g transform="translate(181 191) rotate(25)"><path d="M0 22 L-10 -15 L0 -38 L10 -15 Z" fill="#d4dfdc" stroke="'+weaponColor+'" stroke-width="3"/><path d="M-12 14 L12 14 L8 21 L-8 21 Z" fill="'+trim+'"/><path d="M0 21 L0 42" stroke="#795940" stroke-width="6"/></g>';
  })();
+ const element=weapon?.element||({branch_fang:'風',ancient_king_blade:'光',ember_sabre:'炎',storm_lance:'雷',frostbite_edge:'氷',venom_fang:'毒',rootbreaker_axe:'地',dusk_reaper:'闇'}[weapon?.recipeId]||null);
+ const elementEffects={
+  '炎':'<path d="M-18 17 Q-32 -2 -15 -18 Q-17 -5 -5 -11 Q-3 -27 8 -35 Q6 -13 20 -8 Q32 8 15 19" fill="none" stroke="#ff8b45" stroke-width="5" stroke-linecap="round"/><path d="M-9 14 Q-14 1 -3 -8 Q-2 2 8 -3 Q17 6 7 15" fill="none" stroke="#ffe7a1" stroke-width="3"/><path d="M-27 -4 L-33 -13 M25 5 L33 -2 M-20 25 L-25 33" stroke="#ffc16b" stroke-width="3" stroke-linecap="round"/>',
+  '氷':'<path d="M-21 -7 L-28 -17 M-21 -7 L-8 -13 M-21 -7 L-22 7 M19 4 L29 -5 M19 4 L31 12 M19 4 L15 18" stroke="#b9f5ff" stroke-width="3" stroke-linecap="round"/><path d="M-26 23 L-17 8 L-8 23 Z M22 -24 L30 -10 L14 -10 Z" fill="#a5ebf6" opacity=".85" stroke="#e9ffff" stroke-width="2"/><circle cx="-2" cy="-27" r="3" fill="#efffff"/><circle cx="27" cy="24" r="2.5" fill="#b9f5ff"/>',
+  '雷':'<path d="M-16 -24 L-5 -10 L-13 -2 L2 8 L-5 19 L12 30" fill="none" stroke="#ffe66b" stroke-width="4" stroke-linejoin="round"/><path d="M17 -25 L11 -13 L20 -6 L11 2" fill="none" stroke="#fff7bc" stroke-width="2.5" stroke-linejoin="round"/><path d="M-28 10 L-20 6 L-22 15 M28 -5 L21 -1 L24 7" stroke="#9be8ff" stroke-width="3" fill="none"/>',
+  '毒':'<path d="M-25 12 Q-35 -5 -21 -14 Q-9 -20 -13 -5 Q-18 4 -8 9 M13 -9 Q20 -24 29 -14 Q35 -4 23 1 Q13 7 18 18" fill="none" stroke="#9bdd76" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="-22" cy="-22" r="5" fill="#b6ef78" opacity=".8"/><circle cx="25" cy="23" r="4" fill="#8acb63" opacity=".8"/><circle cx="2" cy="-29" r="3" fill="#d9ffa0"/>',
+  '風':'<path d="M-32 -10 Q-8 -26 15 -13 Q28 -6 35 -16 M-31 5 Q-5 -6 17 4 Q29 10 35 2 M-22 20 Q-4 11 12 20" fill="none" stroke="#a8e8ce" stroke-width="3.5" stroke-linecap="round"/><path d="M-8 -27 Q-2 -35 5 -33 M19 27 Q27 22 32 25" fill="none" stroke="#e0fff0" stroke-width="2.5"/>',
+  '地':'<path d="M-27 11 L-18 -6 L-7 8 Z M17 -17 L29 -2 L13 3 Z M-4 28 L6 11 L17 29 Z" fill="#b7a17a" stroke="#e7d2a5" stroke-width="2"/><path d="M-31 -18 L-20 -24 L-14 -13 M24 17 L34 12" stroke="#d1bd91" stroke-width="3" stroke-linecap="round"/>',
+  '光':'<circle cx="0" cy="0" r="34" fill="none" stroke="#ffe8a0" stroke-width="2" opacity=".8"/><path d="M0 -39 L5 -10 L18 -18 L10 -4 L38 0 L10 5 L18 18 L5 10 L0 39 L-5 10 L-18 18 L-10 5 L-38 0 L-10 -5 L-18 -18 L-5 -10 Z" fill="#fff1b5" opacity=".7"/><circle cx="0" cy="0" r="7" fill="#fffce4"/><path d="M-31 -26 L-25 -31 M29 24 L34 19" stroke="#fff8d7" stroke-width="3"/>',
+  '闇':'<path d="M-26 18 Q-41 2 -25 -15 Q-13 -29 -4 -16 Q7 -3 -5 6 Q-17 15 -8 27 M17 -27 Q33 -16 26 -2 Q20 10 31 18" fill="none" stroke="#a987dc" stroke-width="6" stroke-linecap="round" opacity=".78"/><circle cx="-23" cy="-25" r="5" fill="#7e60ad" opacity=".8"/><circle cx="25" cy="27" r="4" fill="#c5a0f2"/><path d="M-6 -35 L-2 -27 L6 -25 L-2 -21 L-6 -13 L-10 -21 L-18 -25 L-10 -27 Z" fill="#dbc2ff"/>'
+ };
+ const elementClass={'炎':'fire','氷':'ice','雷':'lightning','毒':'poison','風':'wind','地':'earth','光':'light','闇':'dark'};
+ const rarityClassName={'一般':'common','希少':'uncommon','レア':'rare','超レア':'epic','伝説':'legendary'};
+ const weaponEffect=weapon&&elementEffects[element]
+  ? '<g class="lq-weapon-effect lq-effect-'+elementClass[element]+' lq-rarity-'+(rarityClassName[weapon.rarity]||'common')+'" transform="translate(181 151)">'+elementEffects[element]+'</g>'
+  : '';
  const moodBrows=a.style==='brave'?'M99 80 L113 84 M127 84 L141 80':a.style==='mysterious'?'M99 81 Q106 76 113 81 M127 81 Q134 76 141 81':'M99 82 Q106 79 113 82 M127 82 Q134 79 141 82';
  const outfit='<path d="M88 126 Q120 111 152 126 L174 216 Q120 245 66 216 Z" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/><path d="M120 130 L120 222" stroke="'+trim+'" stroke-width="3"/><path d="M87 142 L65 158 L48 221 L65 228 L91 176 M153 142 L175 158 L192 221 L175 228 L149 176" fill="'+cloth+'" stroke="'+trim+'" stroke-width="4"/>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="'+escapeXml((races[a.race]||races.human).name)+'の冒険者アバター">'+
@@ -151,7 +167,7 @@ function avatarSvg(s,avatar){
  '<ellipse cx="106" cy="91" rx="5" ry="6" fill="'+eye+'"/><ellipse cx="134" cy="91" rx="5" ry="6" fill="'+eye+'"/><circle cx="107" cy="90" r="1.8" fill="#fff"/><circle cx="135" cy="90" r="1.8" fill="#fff"/>'+
  '<path d="M120 93 L116 107 L122 109" fill="none" stroke="#a57961" stroke-width="2" stroke-linecap="round"/>'+
  (a.style==='cheerful'?'<path d="M108 116 Q120 130 132 116" fill="none" stroke="#9b5554" stroke-width="3" stroke-linecap="round"/>':'<path d="M110 119 Q120 124 130 119" fill="none" stroke="#9b5554" stroke-width="3" stroke-linecap="round"/>')+
- beard+accessory+weaponGraphic+
+ beard+accessory+weaponEffect+weaponGraphic+
  (eq.head?'<text x="120" y="42" text-anchor="middle" font-size="12" fill="#fff">◆</text>':'')+
  '<rect x="17" y="240" width="206" height="23" rx="11" fill="#101b17" opacity=".88"/><text x="120" y="256" text-anchor="middle" font-size="10" fill="#e8d6a5">'+escapeXml((races[a.race]||races.human).name+' / '+(classes[a.job]||classes.warrior).name)+'</text>'+
  '</svg>';
@@ -164,7 +180,8 @@ function renderEquipmentSummary(s){
   const item=eq[slot],tag=document.createElement('span');tag.className='avatar-gear-tag'+(item?' equipped':'');
   if(item)tag.dataset.rarity=item.rarity||'一般';
   const stage=item?' · '+(item.rarity||'一般')+' +'+(Number(item.enhanceLevel)||0):'';
-  tag.textContent=(item?.emoji||'—')+' '+slotLabels[slot]+': '+(item?.name||'未装備')+stage;
+  const attribute=item?.element?' ／ '+item.element+'属性':'';
+  tag.textContent=(item?.emoji||'—')+' '+slotLabels[slot]+': '+(item?.name||'未装備')+stage+attribute;
   box.appendChild(tag);
  });
 }
