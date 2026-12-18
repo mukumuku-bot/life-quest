@@ -160,7 +160,9 @@ function renderEquipmentSummary(s){
  box.replaceChildren();
  ['weapon','head','body','arms','legs','accessory'].forEach(slot=>{
   const item=eq[slot],tag=document.createElement('span');tag.className='avatar-gear-tag'+(item?' equipped':'');
-  tag.textContent=(item?.emoji||'—')+' '+slotLabels[slot]+': '+(item?.name||'未装備');
+  if(item)tag.dataset.rarity=item.rarity||'一般';
+  const stage=item?' · '+(item.rarity||'一般')+' +'+(Number(item.enhanceLevel)||0):'';
+  tag.textContent=(item?.emoji||'—')+' '+slotLabels[slot]+': '+(item?.name||'未装備')+stage;
   box.appendChild(tag);
  });
 }
