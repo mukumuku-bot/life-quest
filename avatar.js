@@ -112,7 +112,7 @@ function avatarSvg(s,avatar){
  hairBack+ears+
  '<ellipse cx="120" cy="83" rx="39" ry="48" fill="'+skin+'" stroke="#8d6b58" stroke-width="2"/>'+
  '<path d="M87 93 Q91 111 105 117 M153 93 Q149 111 135 117" fill="none" stroke="#bd9277" stroke-width="2"/>'+
- headArmor+hairTop+fringe+
+ hairTop+fringe+headArmor+
  '<path d="'+moodBrows+'" fill="none" stroke="'+hair+'" stroke-width="3" stroke-linecap="round"/>'+
  '<ellipse cx="106" cy="91" rx="5" ry="6" fill="'+eye+'"/><ellipse cx="134" cy="91" rx="5" ry="6" fill="'+eye+'"/><circle cx="107" cy="90" r="1.8" fill="#fff"/><circle cx="135" cy="90" r="1.8" fill="#fff"/>'+
  '<path d="M120 93 L116 107 L122 109" fill="none" stroke="#a57961" stroke-width="2" stroke-linecap="round"/>'+
