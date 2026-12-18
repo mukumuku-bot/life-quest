@@ -73,11 +73,11 @@
 </section>
 <section id="hero" class="view">
 <div class="section-head"><div><p class="eyebrow">ADVENTURER</p><h2>冒険者プロフィール</h2></div></div>
-<div class="panel hero-profile"><div class="avatar">🧭</div><div><h3 id="heroName">名もなき冒険者</h3><p class="muted">自分だけの外見・装備・スキルを育てていく。</p><label>冒険者名 <input id="nameInput" maxlength="20" placeholder="名前を入力"></label><button class="secondary" id="saveName">名前を保存</button></div></div>
+<div class="panel hero-profile"><div class="hero-avatar-panel"><div id="heroAvatarCanvas" class="avatar-figure" aria-label="装備を反映した冒険者"></div><div class="avatar-side-equipment"><small>装備中のアイテム</small><div id="heroEquipmentSummary" class="avatar-gear-summary"></div></div></div><div class="hero-profile-info"><h3 id="heroName">名もなき冒険者</h3><p class="muted">自分だけの外見・装備・スキルを育てていく。</p><label>冒険者名 <input id="nameInput" maxlength="20" placeholder="名前を入力"></label><button class="secondary" id="saveName">名前を保存</button></div></div>
 <div id="avatarCustomization" class="panel avatar-customizer">
 <h3>冒険者カスタマイズ</h3>
-<p class="muted">種族・職業・外見を選び、自分だけの冒険者を作ろう。変更内容はこのブラウザに保存されます。</p>
-<div class="avatar-preview" id="avatarPreview"><span id="avatarFace">🧝</span><div><b id="avatarPreviewName">名もなき冒険者</b><small id="avatarPreviewMeta">人間・剣士</small></div></div>
+<p class="muted">種族・職業・外見を選び、自分だけの冒険者を作ろう。髪型・髪色・瞳に加え、装備中の武器と防具もアバターに反映されます。変更内容はこのブラウザに保存されます。</p>
+<div class="avatar-preview" id="avatarPreview"><div id="avatarPreviewCanvas" class="avatar-figure avatar-figure-small" aria-label="カスタマイズ中のアバター"></div><span id="avatarFace" class="avatar-face-fallback">🧝</span><div class="avatar-preview-copy"><b id="avatarPreviewName">名もなき冒険者</b><small id="avatarPreviewMeta">人間・剣士</small><small>選択を変更するとプレビューに反映されます</small></div></div>
 <div class="avatar-form-grid">
 <label>種族<select id="avatarRace"><option value="human">人間</option><option value="elf">エルフ</option><option value="beast">獣人</option><option value="dwarf">ドワーフ</option></select></label>
 <label>職業<select id="avatarClass"><option value="warrior">剣士</option><option value="ranger">レンジャー</option><option value="mage">魔術師</option><option value="alchemist">錬金術師</option></select></label>
