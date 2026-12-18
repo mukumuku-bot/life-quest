@@ -11,8 +11,7 @@ const recipes=[
 {id:'star_talisman',name:'星砂の護符',slot:'accessory',emoji:'📿',element:'光',rarity:'レア',atk:2,def:2,description:'星降る高原の夜光石が淡く輝く護符。',materials:{'星砂・夜光石':5,'翠眼の梟竜の討伐素材':2}},
 {id:'relic_ring',name:'古代遺跡の指輪',slot:'accessory',emoji:'💍',element:'光',rarity:'レア',atk:3,def:3,description:'忘却遺跡の文字が刻まれた古い指輪。',materials:{'古代文字片・遺物片':8,'古代角獣の討伐素材':3}},
 {id:'guardian_crown',name:'守護獣の冠',slot:'head',emoji:'👑',element:'地',rarity:'超レア',atk:1,def:8,description:'森の守護獣の力を宿す重厚な冠。',materials:{'深緑核・影樹皮':8,'森の守護獣の討伐素材':2}},
-{id:'ancient_king_blade',name:'樹海の古王剣',slot:'weapon',emoji:'⚔️',element:'光',rarity:'伝説',atk:14,def:2,description:'樹海の古王の素材から鍛えた伝説の大剣。',materials:{'深緑核・影樹皮':12,'樹海の古王の討伐素材':1}}
-
+{id:'ancient_king_blade',name:'樹海の古王剣',slot:'weapon',emoji:'⚔️',element:'光',rarity:'伝説',atk:14,def:2,description:'樹海の古王の素材から鍛えた伝説の大剣。',materials:{'深緑核・影樹皮':12,'樹海の古王の討伐素材':1}},
 {id:'ember_sabre',name:'焔のサーベル',slot:'weapon',emoji:'🔥',element:'炎',rarity:'レア',atk:8,def:0,description:'赤岩峡谷の鉱石に炎の魔力を宿した剣。氷属性の敵に強い。',materials:{'赤鉄鉱・岩甲殻':8,'巨大イノシシの討伐素材':4}},
 {id:'storm_lance',name:'雷鳴の槍',slot:'weapon',emoji:'⚡',element:'雷',rarity:'レア',atk:7,def:1,description:'風紋珊瑚を導体にした雷属性の槍。水や飛竜に強い。',materials:{'潮貝・風紋珊瑚':6,'森の猟犬の討伐素材':3}},
 {id:'frostbite_edge',name:'氷牙の刃',slot:'weapon',emoji:'❄️',element:'氷',rarity:'レア',atk:7,def:1,description:'白霜山脈の氷晶で鍛えた刃。地を這う獣に強い。',materials:{'氷晶・白獣毛':6,'翠眼の梟竜の討伐素材':2}},
