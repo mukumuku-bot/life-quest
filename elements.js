@@ -94,7 +94,6 @@ function init(){
   else if(match.matchup==='resist'&&match.guarded){bonus='防具の属性共鳴で耐性ペナルティを無効化。'}
   else bonus=match.attack?'属性相性は通常。':'攻撃属性なし。';
   if(match.guarded&&match.matchup!=='resist'){count+=1;bonus+=' 防具共鳴で +1体。'}
-  if(match.guarded&&match.matchup==='resist')bonus+=' 防具共鳴で耐性ペナルティを無効化。';
   state.tickets--;
   state.bestiary[target.name]=(Number(state.bestiary[target.name])||0)+count;
   const material=target.name+'の討伐素材';
