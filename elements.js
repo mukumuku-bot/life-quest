@@ -361,7 +361,7 @@ function renderMatchup(){
   const effect=effects[itemElement(weapon)];
   const desc=document.createElement('p');desc.className='muted';
   desc.textContent=effect?effect.icon+' '+effect.name+'：'+effect.description+' 発動率は遭遇した相手との相性によって0〜40%。': '属性武器を装備すると、武器属性に応じた状態異常・追加効果が発動する。';
-  const note=document.createElement('small');note.textContent='弱点攻撃：40% ／ 通常相性：20% ／ 耐性相手：防具共鳴あり10%、なし0%。';
+  const note=document.createElement('small'),avatarBonus=window.LQAvatar?.getBonuses(s)||{},extraChance=Math.round((Number(avatarBonus.statusChance)||0)*100);note.textContent='基礎発動率：弱点40% ／ 通常20% ／ 耐性（防具共鳴あり）10%。現在の能力補正：+'+extraChance+'ポイント（上限60%）。';
   status.append(title,desc,note);
  }
 }
@@ -475,7 +475,7 @@ function init(){
   const bonusText=(materialBonus?'追加素材 +'+materialBonus+'個。 ':'')+(xpBonus?'追加経験値 +'+xpBonus+'XP。 ':'')+(rareMaterialBonus?'深淵の呪片 +'+rareMaterialBonus+'個。':'');
   const regionalText=regionalDrops.length?' 地域副産物：'+regionalDrops.join('、')+'。':'';
   const behaviorDropText=behaviorResult.triggered&&behaviorResult.drop?' 固有行動の追加獲得：'+behaviorResult.drop+' ×1。':'';
-  const avatarText=(avatarBonus.regionalChance?'副産物率 +'+Math.round(avatarBonus.regionalChance*100)+'ポイント。 ':'')+(avatarBonus.regionalAmount?'副産物量 +'+avatarBonus.regionalAmount+'個。':'');
+  const avatarText=(avatarBonus.statusChance?'属性効果率 +'+Math.round(avatarBonus.statusChance*100)+'ポイント。 ':'')+(avatarBonus.regionalChance?'副産物率 +'+Math.round(avatarBonus.regionalChance*100)+'ポイント。 ':'')+(avatarBonus.regionalAmount?'副産物量 +'+avatarBonus.regionalAmount+'個。':'');
   $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+avatarText+regionalText+behaviorDropText;
  };
  renderMatchup();renderBestiaryHints();renderEffectCollection();
