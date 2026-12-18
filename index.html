@@ -46,7 +46,12 @@
 </section>
 <section id="hunt" class="view">
 <div class="section-head"><div><p class="eyebrow">AUTOMATIC HUNT</p><h2>オープンワールド討伐</h2></div><span class="level-pill">討伐権 <b id="huntTickets">0</b></span></div>
-<div class="panel"><p class="muted">討伐権1枚で狩猟遠征。勝敗だけで終わらず、遭遇した群れから何体狩れたかを記録します。</p><div class="hunt-scene"><div class="scene-icon">🌲</div><div><b>古代樹海・外縁</b><p class="muted">森林ウサギ / 巨大イノシシ / 古代角獣 / 森の守護獣</p></div></div><button class="primary" id="runHunt">討伐遠征に出る</button><div id="huntResult" class="result-text">討伐権を使って遠征しよう。</div></div>
+<div class="panel"><p class="muted">討伐権1枚で狩猟遠征。勝敗だけで終わらず、遭遇した群れから何体狩れたかを記録します。</p><div class="hunt-scene"><div class="scene-icon">🌲</div><div><b>古代樹海・外縁</b><p class="muted">森林ウサギ / 巨大イノシシ / 古代角獣 / 森の守護獣</p></div></div><div class="element-hunt-panel">
+<label for="huntTarget">狩猟対象を選ぶ</label>
+<select id="huntTarget"></select>
+<div id="elementMatchup" class="element-matchup"></div>
+</div>
+<button class="primary" id="runHunt">討伐遠征に出る</button><div id="huntResult" class="result-text">討伐権を使って遠征しよう。</div></div>
 </section>
 <section id="collection" class="view">
 <div class="section-head"><div><p class="eyebrow">FIELD GUIDE</p><h2>発見した生き物と素材</h2></div></div>
@@ -71,5 +76,5 @@
 <div class="panel"><h3>成長状況</h3><div class="progress"><span id="xpBar"></span></div><p class="muted" id="xpText">0 / 100 XP</p><p class="muted">レベルや装備の詳細な成長システムは今後のアップデートで拡張予定。</p></div>
 </section>
 </main><footer>努力は記録され、冒険になる。 <span> LQ · prototype 0.1</span></footer>
-<script src="app.js"></script><script src="weekly.js"></script><script src="weekend.js"></script><script src="startup.js"></script><script src="equipment.js"></script>
+<script src="app.js"></script><script src="weekly.js"></script><script src="weekend.js"></script><script src="startup.js"></script><script src="equipment.js"></script><script src="elements.js"></script>
 </body></html>
