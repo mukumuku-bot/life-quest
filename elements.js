@@ -12,10 +12,10 @@ const regions=[
  {name:'蒼霧湿原',icon:'🌫️',description:'濃い霧と水辺が広がる湿原。毒や水辺に適応した生き物が多い。',drops:[{name:'霧沼の粘液',chance:0.22,min:1,max:2},{name:'沈泥の真珠',chance:0.04,min:1,max:1}]},
  {name:'赤岩峡谷',icon:'⛰️',description:'熱を帯びた岩壁と乾いた洞穴。硬い外殻を持つ獣が棲む。',drops:[{name:'赤岩の結晶',chance:0.22,min:1,max:2},{name:'火蜥蜴の鱗',chance:0.04,min:1,max:1}]},
  {name:'星降る高原',icon:'🌌',description:'夜空に近い高原。星の光を追う鳥や飛竜が現れる。',drops:[{name:'星屑の羽',chance:0.22,min:1,max:2},{name:'天文石',chance:0.04,min:1,max:1}]},
- {name:'忘却遺跡',icon:'🏛️',description:'古代文明の遺構。遺物に引き寄せられた甲虫や守衛が動き出す。',drops:[{name:'古代文字片・遺物片',chance:0.22,min:1,max:2},{name:'時詠みの歯車',chance:0.04,min:1,max:1}]},
- {name:'白霜山脈',icon:'❄️',description:'氷雪に閉ざされた山脈。厚い毛皮と氷晶の力を持つ獣が暮らす。',drops:[{name:'氷晶・白獣毛',chance:0.22,min:1,max:2},{name:'霜狼の毛皮',chance:0.04,min:1,max:1}]},
- {name:'翠風海岸',icon:'🌊',description:'風が吹き抜ける海岸と珊瑚礁。海棲生物や飛来する鳥が見られる。',drops:[{name:'潮貝・風紋珊瑚',chance:0.22,min:1,max:2},{name:'嵐珠',chance:0.04,min:1,max:1}]},
- {name:'深淵樹海',icon:'🌑',description:'光の届かない禁域。守護獣と伝説級の古王が眠る。',drops:[{name:'深緑核・影樹皮',chance:0.16,min:1,max:2},{name:'深淵の呪片',chance:0.04,min:1,max:1}]}
+ {name:'忘却遺跡',icon:'🏛️',description:'古代文明の遺構。遺物に引き寄せられた甲虫や守衛が動き出す。',drops:[{name:'遺跡守衛の歯車',chance:0.22,min:1,max:2},{name:'時詠みの歯車',chance:0.04,min:1,max:1}]},
+ {name:'白霜山脈',icon:'❄️',description:'氷雪に閉ざされた山脈。厚い毛皮と氷晶の力を持つ獣が暮らす。',drops:[{name:'氷壁の魔獣牙',chance:0.22,min:1,max:2},{name:'霜狼の毛皮',chance:0.04,min:1,max:1}]},
+ {name:'翠風海岸',icon:'🌊',description:'風が吹き抜ける海岸と珊瑚礁。海棲生物や飛来する鳥が見られる。',drops:[{name:'嵐浜の狩猟貝',chance:0.22,min:1,max:2},{name:'嵐珠',chance:0.04,min:1,max:1}]},
+ {name:'深淵樹海',icon:'🌑',description:'光の届かない禁域。守護獣と伝説級の古王が眠る。',drops:[{name:'影森の獣皮',chance:0.16,min:1,max:2},{name:'古王の黒曜片',chance:0.04,min:1,max:1}]}
 ];
 const creatures=[
  {name:'森林ウサギ',rarity:'一般',icon:'🐇',element:'風',weakness:'風',resistance:'炎',habitat:'古代樹海',weight:68},
@@ -23,7 +23,7 @@ const creatures=[
  {name:'古樹の月狐',rarity:'レア',icon:'🦊',element:'光',weakness:'闇',resistance:'光',habitat:'古代樹海',weight:5},
  {name:'苔角トカゲ',rarity:'一般',icon:'🦎',element:'地',weakness:'氷',resistance:'地',habitat:'蒼霧湿原',weight:68},
  {name:'霧沼ガエル',rarity:'希少',icon:'🐸',element:'毒',weakness:'雷',resistance:'毒',habitat:'蒼霧湿原',weight:27},
- {name:'沼底の大蛇',rarity:'レア',icon:'🐍',element:'水',weakness:'雷',resistance:'毒',habitat:'蒼霧湿原',weight:5},
+ {name:'沼底の大蛇',rarity:'レア',icon:'🐍',element:'毒',weakness:'雷',resistance:'毒',habitat:'蒼霧湿原',weight:5},
  {name:'砂岩モグラ',rarity:'一般',icon:'🦫',element:'地',weakness:'氷',resistance:'地',habitat:'赤岩峡谷',weight:68},
  {name:'巨大イノシシ',rarity:'希少',icon:'🐗',element:'地',weakness:'雷',resistance:'毒',habitat:'赤岩峡谷',weight:27},
  {name:'灼熱サソリ',rarity:'レア',icon:'🦂',element:'炎',weakness:'氷',resistance:'炎',habitat:'赤岩峡谷',weight:5},
@@ -39,9 +39,9 @@ const creatures=[
  {name:'白霜オオカミ',rarity:'希少',icon:'🐺',element:'氷',weakness:'炎',resistance:'氷',habitat:'白霜山脈',weight:25},
  {name:'氷角ラム',rarity:'レア',icon:'🐏',element:'氷',weakness:'炎',resistance:'氷',habitat:'白霜山脈',weight:13},
  {name:'氷晶ワイバーン',rarity:'超レア',icon:'🐲',element:'氷',weakness:'雷',resistance:'氷',habitat:'白霜山脈',weight:2},
- {name:'珊瑚ガニ',rarity:'一般',icon:'🦀',element:'水',weakness:'雷',resistance:'水',habitat:'翠風海岸',weight:60},
+ {name:'珊瑚ガニ',rarity:'一般',icon:'🦀',element:'地',weakness:'雷',resistance:'地',habitat:'翠風海岸',weight:60},
  {name:'風切りカモメ',rarity:'希少',icon:'🕊️',element:'風',weakness:'雷',resistance:'風',habitat:'翠風海岸',weight:25},
- {name:'嵐甲の海亀',rarity:'レア',icon:'🐢',element:'水',weakness:'雷',resistance:'水',habitat:'翠風海岸',weight:13},
+ {name:'嵐甲の海亀',rarity:'レア',icon:'🐢',element:'地',weakness:'雷',resistance:'地',habitat:'翠風海岸',weight:13},
  {name:'暴風海蛇',rarity:'超レア',icon:'🐲',element:'雷',weakness:'地',resistance:'雷',habitat:'翠風海岸',weight:2},
  {name:'影鹿',rarity:'一般',icon:'🦌',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:55},
  {name:'深淵猟犬',rarity:'希少',icon:'🐕‍🦺',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:34},
