@@ -74,7 +74,25 @@
 <section id="hero" class="view">
 <div class="section-head"><div><p class="eyebrow">ADVENTURER</p><h2>冒険者プロフィール</h2></div></div>
 <div class="panel hero-profile"><div class="avatar">🧭</div><div><h3 id="heroName">名もなき冒険者</h3><p class="muted">自分だけの外見・装備・スキルを育てていく。</p><label>冒険者名 <input id="nameInput" maxlength="20" placeholder="名前を入力"></label><button class="secondary" id="saveName">名前を保存</button></div></div>
-<div class="panel"><h3>成長状況</h3><div class="progress"><span id="xpBar"></span></div><p class="muted" id="xpText">0 / 100 XP</p><p class="muted">レベルや装備の詳細な成長システムは今後のアップデートで拡張予定。</p></div>
+<div id="avatarCustomization" class="panel avatar-customizer">
+<h3>冒険者カスタマイズ</h3>
+<p class="muted">種族・職業・外見を選び、自分だけの冒険者を作ろう。変更内容はこのブラウザに保存されます。</p>
+<div class="avatar-preview" id="avatarPreview"><span id="avatarFace">🧝</span><div><b id="avatarPreviewName">名もなき冒険者</b><small id="avatarPreviewMeta">人間・剣士</small></div></div>
+<div class="avatar-form-grid">
+<label>種族<select id="avatarRace"><option value="human">人間</option><option value="elf">エルフ</option><option value="beast">獣人</option><option value="dwarf">ドワーフ</option></select></label>
+<label>職業<select id="avatarClass"><option value="warrior">剣士</option><option value="ranger">レンジャー</option><option value="mage">魔術師</option><option value="alchemist">錬金術師</option></select></label>
+<label>髪型<select id="avatarHair"><option value="short">ショート</option><option value="long">ロング</option><option value="tied">結び髪</option><option value="wild">ワイルド</option></select></label>
+<label>髪色<select id="avatarHairColor"><option value="black">黒</option><option value="brown">茶</option><option value="gold">金</option><option value="silver">銀</option><option value="blue">青</option><option value="red">赤</option></select></label>
+<label>瞳<select id="avatarEyes"><option value="blue">青</option><option value="green">緑</option><option value="red">赤</option><option value="gold">金</option><option value="violet">紫</option></select></label>
+<label>雰囲気<select id="avatarStyle"><option value="calm">穏やか</option><option value="brave">勇敢</option><option value="mysterious">神秘的</option><option value="cheerful">快活</option></select></label>
+</div>
+<button class="secondary" id="saveAvatar" type="button">外見・職業を保存</button><span id="avatarSaveStatus" class="weekly-status"></span>
+</div>
+<div class="panel skill-panel"><h3>スキルビルド</h3><p class="muted">レベルアップでスキルポイントを獲得。スキルを選択して自分の得意分野を伸ばそう。</p>
+<div class="skill-points">未使用スキルポイント：<b id="skillPoints">0</b></div>
+<div class="skill-grid" id="skillGrid"></div>
+<button class="secondary" id="resetSkills" type="button">スキル構成をリセット</button><span id="skillStatus" class="weekly-status"></span>
+</div><div class="panel"><h3>成長状況</h3><div class="progress"><span id="xpBar"></span></div><p class="muted" id="xpText">0 / 100 XP</p><p class="muted">レベルや装備の詳細な成長システムは今後のアップデートで拡張予定。</p></div>
 </section>
 </main><footer>努力は記録され、冒険になる。 <span> LQ · prototype 0.1</span></footer>
 <script src="app.js"></script><script src="weekly.js"></script><script src="weekend.js"></script><script src="startup.js"></script><script src="equipment.js"></script><script src="elements.js"></script>
