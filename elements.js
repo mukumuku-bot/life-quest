@@ -2,27 +2,54 @@
 const $=s=>document.querySelector(s);
 const read=()=>JSON.parse(localStorage.getItem('lifeQuest')||'{}');
 const write=s=>{localStorage.setItem('lifeQuest',JSON.stringify(s));window.dispatchEvent(new Event('lifequest-state-updated'))};
+
 const elements={
- '炎':{icon:'🔥',color:'fire'},
- '氷':{icon:'❄️',color:'ice'},
- '雷':{icon:'⚡',color:'thunder'},
- '毒':{icon:'☠️',color:'poison'},
- '風':{icon:'🌪️',color:'wind'},
- '地':{icon:'🪨',color:'earth'},
- '光':{icon:'✨',color:'light'},
- '闇':{icon:'🌑',color:'dark'}
+ '炎':{icon:'🔥'},'氷':{icon:'❄️'},'雷':{icon:'⚡'},'毒':{icon:'☠️'},
+ '風':{icon:'🌪️'},'地':{icon:'🪨'},'光':{icon:'✨'},'闇':{icon:'🌑'}
 };
+const regions=[
+ {name:'古代樹海',icon:'🌲',description:'樹齢千年の森。小型獣や森の猟犬が群れで暮らす。',drops:[{name:'古樹の樹脂塊',chance:0.22,min:1,max:2},{name:'月光キノコ',chance:0.04,min:1,max:1}]},
+ {name:'蒼霧湿原',icon:'🌫️',description:'濃い霧と水辺が広がる湿原。毒や水辺に適応した生き物が多い。',drops:[{name:'霧沼の粘液',chance:0.22,min:1,max:2},{name:'沈泥の真珠',chance:0.04,min:1,max:1}]},
+ {name:'赤岩峡谷',icon:'⛰️',description:'熱を帯びた岩壁と乾いた洞穴。硬い外殻を持つ獣が棲む。',drops:[{name:'赤岩の結晶',chance:0.22,min:1,max:2},{name:'火蜥蜴の鱗',chance:0.04,min:1,max:1}]},
+ {name:'星降る高原',icon:'🌌',description:'夜空に近い高原。星の光を追う鳥や飛竜が現れる。',drops:[{name:'星屑の羽',chance:0.22,min:1,max:2},{name:'天文石',chance:0.04,min:1,max:1}]},
+ {name:'忘却遺跡',icon:'🏛️',description:'古代文明の遺構。遺物に引き寄せられた甲虫や守衛が動き出す。',drops:[{name:'古代文字片・遺物片',chance:0.22,min:1,max:2},{name:'時詠みの歯車',chance:0.04,min:1,max:1}]},
+ {name:'白霜山脈',icon:'❄️',description:'氷雪に閉ざされた山脈。厚い毛皮と氷晶の力を持つ獣が暮らす。',drops:[{name:'氷晶・白獣毛',chance:0.22,min:1,max:2},{name:'霜狼の毛皮',chance:0.04,min:1,max:1}]},
+ {name:'翠風海岸',icon:'🌊',description:'風が吹き抜ける海岸と珊瑚礁。海棲生物や飛来する鳥が見られる。',drops:[{name:'潮貝・風紋珊瑚',chance:0.22,min:1,max:2},{name:'嵐珠',chance:0.04,min:1,max:1}]},
+ {name:'深淵樹海',icon:'🌑',description:'光の届かない禁域。守護獣と伝説級の古王が眠る。',drops:[{name:'深緑核・影樹皮',chance:0.16,min:1,max:2},{name:'深淵の呪片',chance:0.04,min:1,max:1}]}
+];
 const creatures=[
- {name:'森林ウサギ',rarity:'一般',icon:'🐇',element:'風',weakness:'風',resistance:'炎',habitat:'古代樹海'},
- {name:'苔角トカゲ',rarity:'一般',icon:'🦎',element:'地',weakness:'氷',resistance:'地',habitat:'蒼霧湿原'},
- {name:'巨大イノシシ',rarity:'希少',icon:'🐗',element:'地',weakness:'雷',resistance:'毒',habitat:'赤岩峡谷'},
- {name:'森の猟犬',rarity:'希少',icon:'🐺',element:'毒',weakness:'毒',resistance:'風',habitat:'古代樹海'},
- {name:'古代角獣',rarity:'レア',icon:'🦌',element:'地',weakness:'氷',resistance:'雷',habitat:'忘却遺跡'},
- {name:'翠眼の梟竜',rarity:'レア',icon:'🦉',element:'風',weakness:'雷',resistance:'風',habitat:'星降る高原'},
- {name:'森の守護獣',rarity:'超レア',icon:'🦁',element:'地',weakness:'炎',resistance:'地',habitat:'深淵樹海'},
- {name:'樹海の古王',rarity:'伝説',icon:'🐉',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海'}
+ {name:'森林ウサギ',rarity:'一般',icon:'🐇',element:'風',weakness:'風',resistance:'炎',habitat:'古代樹海',weight:68},
+ {name:'森の猟犬',rarity:'希少',icon:'🐺',element:'毒',weakness:'毒',resistance:'風',habitat:'古代樹海',weight:27},
+ {name:'古樹の月狐',rarity:'レア',icon:'🦊',element:'光',weakness:'闇',resistance:'光',habitat:'古代樹海',weight:5},
+ {name:'苔角トカゲ',rarity:'一般',icon:'🦎',element:'地',weakness:'氷',resistance:'地',habitat:'蒼霧湿原',weight:68},
+ {name:'霧沼ガエル',rarity:'希少',icon:'🐸',element:'毒',weakness:'雷',resistance:'毒',habitat:'蒼霧湿原',weight:27},
+ {name:'沼底の大蛇',rarity:'レア',icon:'🐍',element:'水',weakness:'雷',resistance:'毒',habitat:'蒼霧湿原',weight:5},
+ {name:'砂岩モグラ',rarity:'一般',icon:'🦫',element:'地',weakness:'氷',resistance:'地',habitat:'赤岩峡谷',weight:68},
+ {name:'巨大イノシシ',rarity:'希少',icon:'🐗',element:'地',weakness:'雷',resistance:'毒',habitat:'赤岩峡谷',weight:27},
+ {name:'灼熱サソリ',rarity:'レア',icon:'🦂',element:'炎',weakness:'氷',resistance:'炎',habitat:'赤岩峡谷',weight:5},
+ {name:'星明かりウサギ',rarity:'一般',icon:'🐇',element:'光',weakness:'闇',resistance:'光',habitat:'星降る高原',weight:60},
+ {name:'星風フクロウ',rarity:'希少',icon:'🦉',element:'風',weakness:'雷',resistance:'風',habitat:'星降る高原',weight:25},
+ {name:'翠眼の梟竜',rarity:'レア',icon:'🐉',element:'風',weakness:'雷',resistance:'風',habitat:'星降る高原',weight:13},
+ {name:'流星の大鷹',rarity:'超レア',icon:'🦅',element:'雷',weakness:'地',resistance:'雷',habitat:'星降る高原',weight:2},
+ {name:'ルーン甲虫',rarity:'一般',icon:'🪲',element:'光',weakness:'闇',resistance:'光',habitat:'忘却遺跡',weight:60},
+ {name:'遺跡ゴーレム',rarity:'希少',icon:'🗿',element:'地',weakness:'雷',resistance:'地',habitat:'忘却遺跡',weight:25},
+ {name:'古代角獣',rarity:'レア',icon:'🦌',element:'地',weakness:'氷',resistance:'雷',habitat:'忘却遺跡',weight:13},
+ {name:'時詠みの守衛',rarity:'超レア',icon:'⏳',element:'光',weakness:'闇',resistance:'光',habitat:'忘却遺跡',weight:2},
+ {name:'雪原ウサギ',rarity:'一般',icon:'🐇',element:'氷',weakness:'炎',resistance:'氷',habitat:'白霜山脈',weight:60},
+ {name:'白霜オオカミ',rarity:'希少',icon:'🐺',element:'氷',weakness:'炎',resistance:'氷',habitat:'白霜山脈',weight:25},
+ {name:'氷角ラム',rarity:'レア',icon:'🐏',element:'氷',weakness:'炎',resistance:'氷',habitat:'白霜山脈',weight:13},
+ {name:'氷晶ワイバーン',rarity:'超レア',icon:'🐲',element:'氷',weakness:'雷',resistance:'氷',habitat:'白霜山脈',weight:2},
+ {name:'珊瑚ガニ',rarity:'一般',icon:'🦀',element:'水',weakness:'雷',resistance:'水',habitat:'翠風海岸',weight:60},
+ {name:'風切りカモメ',rarity:'希少',icon:'🕊️',element:'風',weakness:'雷',resistance:'風',habitat:'翠風海岸',weight:25},
+ {name:'嵐甲の海亀',rarity:'レア',icon:'🐢',element:'水',weakness:'雷',resistance:'水',habitat:'翠風海岸',weight:13},
+ {name:'暴風海蛇',rarity:'超レア',icon:'🐲',element:'雷',weakness:'地',resistance:'雷',habitat:'翠風海岸',weight:2},
+ {name:'影鹿',rarity:'一般',icon:'🦌',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:55},
+ {name:'深淵猟犬',rarity:'希少',icon:'🐕‍🦺',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:34},
+ {name:'森の守護獣',rarity:'超レア',icon:'🦁',element:'地',weakness:'炎',resistance:'地',habitat:'深淵樹海',weight:10},
+ {name:'樹海の古王',rarity:'伝説',icon:'🐉',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海',weight:1}
 ];
 const byName=Object.fromEntries(creatures.map(m=>[m.name,m]));
+const byRegion=Object.fromEntries(regions.map(r=>[r.name,r]));
 const effects={
  '炎':{name:'燃焼',icon:'🔥',description:'燃え広がる炎で群れを追い込み、狩猟数 +1体。',kind:'count',value:1},
  '氷':{name:'凍結',icon:'❄️',description:'凍結で逃げ道を塞ぎ、狩猟数 +1体。',kind:'count',value:1},
@@ -33,77 +60,58 @@ const effects={
  '光':{name:'浄化',icon:'✨',description:'光の力で討伐経験値を追加で +8XP。',kind:'xp',value:8},
  '闇':{name:'呪印',icon:'🌑',description:'闇の印を刻み、深淵の呪片を +1個獲得。',kind:'rareMaterial',value:1}
 };
-
-const legacyElements={branch_fang:'風',moss_helm:'地',boar_armor:'地',hound_gauntlet:'雷',frost_greaves:'氷',star_talisman:'光',relic_ring:'光',guardian_crown:'地',ancient_king_blade:'光',ember_sabre:'炎',storm_lance:'雷',frostbite_edge:'氷',venom_fang:'毒'};
+const legacyElements={branch_fang:'風',moss_helm:'地',boar_armor:'地',hound_gauntlet:'雷',frost_greaves:'氷',star_talisman:'光',relic_ring:'光',guardian_crown:'地',ancient_king_blade:'光',ember_sabre:'炎',storm_lance:'雷',frostbite_edge:'氷',venom_fang:'毒',rootbreaker_axe:'地',dusk_reaper:'闇'};
 const itemElement=item=>item?.element||legacyElements[item?.recipeId]||null;
-const weaponFor=s=>{
- const uid=s.gearEquipped?.weapon;
- return (s.gearInventory||[]).find(item=>item.uid===uid)||null;
-};
-const elementInfo=e=>e&&elements[e]?elements[e].icon+' '+e+'属性':'無属性';
+const weaponFor=s=>(s.gearInventory||[]).find(item=>item.uid===s.gearEquipped?.weapon)||null;
+const elementInfo=e=>e&&elements[e]?elements[e].icon+' '+e+'属性':(e==='水'?'💧 水属性':'無属性');
 function currentMatch(monster,s){
  const weapon=weaponFor(s),attack=itemElement(weapon);
  const matchup=attack===monster.weakness?'weak':attack===monster.resistance?'resist':'neutral';
  const equipped=Object.values(s.gearEquipped||{}),wardItems=(s.gearInventory||[]).filter(item=>item.slot!=='weapon'&&equipped.includes(item.uid)&&itemElement(item)===monster.element);
  return{weapon,attack,matchup,wardItems,guarded:wardItems.length>0};
 }
-
 function effectChance(match){
  if(!match.attack)return 0;
  if(match.matchup==='weak')return 0.4;
  if(match.matchup==='resist')return match.guarded?0.1:0;
  return 0.2;
 }
-function renderEffectPreview(match){
- const box=$('#statusEffectInfo');if(!box)return;
- box.replaceChildren();
- const title=document.createElement('b');title.textContent='属性状態異常・追加効果';
- const effect=match.attack?effects[match.attack]:null;
- const detail=document.createElement('p');detail.className='muted';
- const chance=effectChance(match);
- detail.textContent=effect?effect.icon+' '+effect.name+'：'+effect.description+' 発動率 '+Math.round(chance*100)+'%。':'属性武器を装備すると、武器属性に応じた状態異常・追加効果が発動する。';
- const note=document.createElement('small');note.textContent='弱点攻撃：40% ／ 通常相性：20% ／ 耐性相手：防具共鳴ありで10%、なしで0%。';
- box.append(title,detail,note);
-}
-function renderEffectCollection(){
- const s=read(),box=$('#elementalEffects');if(!box)return;
- const counts=s.elementalEffectCounts||{};
- box.replaceChildren();
- const entries=Object.entries(effects);
- entries.forEach(([element,effect])=>{
-  const row=document.createElement('div');row.className='effect-record';
-  const label=document.createElement('span');label.textContent=effect.icon+' '+effect.name+'（'+element+'）';
-  const count=document.createElement('b');count.textContent=(Number(counts[element])||0)+'回';
-  row.append(label,count);box.appendChild(row);
- });
-}
 function renderMatchup(){
- const select=$('#huntTarget');if(!select)return;
- const s=read(),selected=byName[select.value]||byName[s.huntTarget]||creatures[0];
- const match=currentMatch(selected,s),box=$('#elementMatchup');
- select.value=selected.name;
- const rows=[
-  ['対象の属性',elementInfo(selected.element)],
-  ['弱点属性',elementInfo(selected.weakness)],
-  ['耐性属性',elementInfo(selected.resistance)],
-  ['装備中の武器',match.weapon?match.weapon.name+'（'+elementInfo(match.attack)+'）':'武器未装備'],
-  ['防具の属性防護',match.guarded?'あり（'+elementInfo(selected.element)+'）':'なし'],
-  ['共鳴中の防具',match.wardItems.length?match.wardItems.map(x=>x.name).join('、'):'なし']
- ];
- box.replaceChildren();
- rows.forEach(([label,value])=>{
-  const row=document.createElement('div');row.className='matchup-row';
-  const l=document.createElement('span');l.textContent=label;
-  const v=document.createElement('b');v.textContent=value;
-  row.append(l,v);box.appendChild(row);
+ const select=$('#huntArea');if(!select)return;
+ const s=read(),region=byRegion[select.value]||byRegion[s.huntArea]||regions[0];
+ select.value=region.name;
+ const pool=creatures.filter(m=>m.habitat===region.name);
+ const box=$('#ecosystemInfo');box.replaceChildren();
+ const intro=document.createElement('p');intro.className='muted';intro.textContent=region.icon+' '+region.description;
+ const list=document.createElement('div');list.className='ecosystem-roster';
+ pool.forEach(m=>{
+  const row=document.createElement('div');row.className='ecosystem-species';
+  const label=document.createElement('span');label.textContent=m.icon+' '+m.name+'（'+m.rarity+'）';
+  const weight=document.createElement('b');weight.textContent=m.weight+'%';
+  row.append(label,weight);list.appendChild(row);
  });
- const status=document.createElement('div');status.className='element-verdict '+match.matchup;
- if(!match.attack)status.textContent='攻撃属性なし：属性武器で弱点を突ける。'+(match.guarded?' 防具の属性防護で +1体。':'');
- else if(match.matchup==='weak')status.textContent='弱点を突ける！ 狩猟数 +2体。'+(match.guarded?'防具の属性共鳴も発動して +1体。':'');
- else if(match.matchup==='resist')status.textContent='相手に耐性あり。'+(match.guarded?'防具の属性共鳴で耐性ペナルティを無効化。':'狩猟数 -1体（最低1体）。');
- else status.textContent='属性相性は通常。'+(match.guarded?'防具の属性共鳴で狩猟数 +1体。':'');
- box.appendChild(status);
- renderEffectPreview(match);
+ const drops=document.createElement('div');drops.className='ecosystem-drops';
+ const dropTitle=document.createElement('b');dropTitle.textContent='狩猟限定の副産物';
+ drops.appendChild(dropTitle);
+ region.drops.forEach(drop=>{
+  const row=document.createElement('small');row.textContent=drop.name+'：'+Math.round(drop.chance*100)+'%';drops.appendChild(row);
+ });
+ const weapon=weaponFor(s),weaponLine=document.createElement('p');weaponLine.className='muted';
+ weaponLine.textContent='装備中の武器：'+(weapon?weapon.name+'（'+elementInfo(itemElement(weapon))+'）':'なし。属性武器で弱点を狙おう。');
+ box.append(intro,list,drops,weaponLine);
+ const matchBox=$('#elementMatchup');matchBox.replaceChildren();
+ const hint=document.createElement('div');hint.className='element-verdict neutral';
+ hint.textContent='遭遇するモンスターごとに弱点・耐性を判定。遭遇後に武器属性と防具共鳴の効果を反映します。';
+ matchBox.appendChild(hint);
+ const status=$('#statusEffectInfo');if(status){
+  status.replaceChildren();
+  const title=document.createElement('b');title.textContent='属性状態異常・追加効果';
+  const effect=effects[itemElement(weapon)];
+  const desc=document.createElement('p');desc.className='muted';
+  desc.textContent=effect?effect.icon+' '+effect.name+'：'+effect.description+' 発動率は遭遇した相手との相性によって0〜40%。': '属性武器を装備すると、武器属性に応じた状態異常・追加効果が発動する。';
+  const note=document.createElement('small');note.textContent='弱点攻撃：40% ／ 通常相性：20% ／ 耐性相手：防具共鳴あり10%、なし0%。';
+  status.append(title,desc,note);
+ }
 }
 function renderBestiaryHints(){
  const s=read(),cards=document.querySelectorAll('#bestiary .rarity');
@@ -112,25 +120,51 @@ function renderBestiaryHints(){
   let hint=card.querySelector('.element-field-note');
   if(!hint){hint=document.createElement('small');hint.className='element-field-note';card.appendChild(hint)}
   const discovered=Number(s.bestiary?.[creature.name])>0;
-  hint.textContent=discovered?'弱点：'+elements[creature.weakness].icon+creature.weakness+' ／ 耐性：'+elements[creature.resistance].icon+creature.resistance:'属性情報：未発見';
+  hint.textContent=discovered?creature.habitat+' ／ 弱点：'+elements[creature.weakness]?.icon+creature.weakness+' ／ 耐性：'+elements[creature.resistance]?.icon+creature.resistance:'生息地・属性情報：未発見';
  });
  renderEffectCollection();
 }
+function renderEffectCollection(){
+ const s=read(),box=$('#elementalEffects');if(!box)return;
+ const counts=s.elementalEffectCounts||{};box.replaceChildren();
+ Object.entries(effects).forEach(([element,effect])=>{
+  const row=document.createElement('div');row.className='effect-record';
+  const label=document.createElement('span');label.textContent=effect.icon+' '+effect.name+'（'+element+'）';
+  const count=document.createElement('b');count.textContent=(Number(counts[element])||0)+'回';
+  row.append(label,count);box.appendChild(row);
+ });
+}
+function rollEncounter(region){
+ const pool=creatures.filter(m=>m.habitat===region.name),roll=Math.random()*100;
+ let cumulative=0;
+ for(const creature of pool){cumulative+=creature.weight;if(roll<cumulative)return creature}
+ return pool[pool.length-1];
+}
+function rollRegionalDrops(region,state){
+ const found=[];
+ region.drops.forEach(drop=>{
+  if(Math.random()<drop.chance){
+   const amount=drop.min+Math.floor(Math.random()*(drop.max-drop.min+1));
+   state.materials[drop.name]=(Number(state.materials[drop.name])||0)+amount;
+   found.push(drop.name+' ×'+amount);
+  }
+ });
+ return found;
+}
 function init(){
- const select=$('#huntTarget');if(!select)return;
- creatures.forEach(m=>{
-  const option=document.createElement('option');option.value=m.name;option.textContent=m.icon+' '+m.name+'（'+m.rarity+'）';select.appendChild(option);
+ const select=$('#huntArea');if(!select)return;
+ regions.forEach(region=>{
+  const option=document.createElement('option');option.value=region.name;option.textContent=region.icon+' '+region.name;select.appendChild(option);
  });
- const s=read();select.value=byName[s.huntTarget]?s.huntTarget:creatures[0].name;
+ const s=read();select.value=byRegion[s.huntArea]?s.huntArea:'古代樹海';
  select.addEventListener('change',()=>{
-  const state=read();state.huntTarget=select.value;write(state);renderMatchup();
+  const state=read();state.huntArea=select.value;write(state);renderMatchup();
  });
- const hunt=$('#runHunt');
- hunt.onclick=()=>{
+ $('#runHunt').onclick=()=>{
   const state=read();state.materials||={};state.bestiary||={};
   state.tickets=Number(state.tickets)||0;
   if(state.tickets<1){$('#huntResult').textContent='討伐権が足りません。デイリーミッションや週間目標を達成しよう。';return}
-  const target=byName[select.value]||creatures[0],match=currentMatch(target,state);
+  const region=byRegion[select.value]||regions[0],target=rollEncounter(region),match=currentMatch(target,state);
   let count=2+Math.floor(Math.random()*5),bonus='',materialBonus=0,xpBonus=0,rareMaterialBonus=0;
   if(match.matchup==='weak'){count+=2;bonus='弱点属性を突いた！ +2体。'}
   else if(match.matchup==='resist'&&!match.guarded){count=Math.max(1,count-1);bonus='相手の耐性に阻まれた。-1体。'}
@@ -154,14 +188,16 @@ function init(){
   state.materials[material]=(Number(state.materials[material])||0)+count+materialBonus;
   if(rareMaterialBonus)state.materials['深淵の呪片']=(Number(state.materials['深淵の呪片'])||0)+rareMaterialBonus;
   state.xp=(Number(state.xp)||0)+count*4+xpBonus;
-  state.huntTarget=target.name;
-  state.lastHunt={target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,at:new Date().toISOString()};
+  const regionalDrops=rollRegionalDrops(region,state);
+  state.huntArea=region.name;
+  state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,regionalDrops,at:new Date().toISOString()};
   write(state);renderMatchup();renderBestiaryHints();
   const affinity=(match.attack?'攻撃属性：'+elementInfo(match.attack)+'。 ':'')+(match.guarded?'防具共鳴：'+match.wardItems.map(x=>x.name).join('、')+'。':'');
   const bonusText=(materialBonus?'追加素材 +'+materialBonus+'個。 ':'')+(xpBonus?'追加経験値 +'+xpBonus+'XP。 ':'')+(rareMaterialBonus?'深淵の呪片 +'+rareMaterialBonus+'個。':'');
-  $('#huntResult').textContent='遠征完了！ '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。';
+  const regionalText=regionalDrops.length?' 地域副産物：'+regionalDrops.join('、')+'。':'';
+  $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+regionalText;
  };
- renderMatchup();renderBestiaryHints();
+ renderMatchup();renderBestiaryHints();renderEffectCollection();
 }
 window.addEventListener('lifequest-state-updated',()=>{renderMatchup();renderBestiaryHints();renderEffectCollection()});
 init();
