@@ -13,7 +13,7 @@ const elements={
  '闇':{icon:'🌑',color:'dark'}
 };
 const creatures=[
- {name:'森林ウサギ',rarity:'一般',icon:'🐇',element:'風',weakness:'炎',resistance:'風',habitat:'古代樹海'},
+ {name:'森林ウサギ',rarity:'一般',icon:'🐇',element:'風',weakness:'風',resistance:'炎',habitat:'古代樹海'},
  {name:'苔角トカゲ',rarity:'一般',icon:'🦎',element:'地',weakness:'氷',resistance:'地',habitat:'蒼霧湿原'},
  {name:'巨大イノシシ',rarity:'希少',icon:'🐗',element:'地',weakness:'雷',resistance:'毒',habitat:'赤岩峡谷'},
  {name:'森の猟犬',rarity:'希少',icon:'🐺',element:'毒',weakness:'毒',resistance:'風',habitat:'古代樹海'},
@@ -23,6 +23,8 @@ const creatures=[
  {name:'樹海の古王',rarity:'伝説',icon:'🐉',element:'闇',weakness:'光',resistance:'闇',habitat:'深淵樹海'}
 ];
 const byName=Object.fromEntries(creatures.map(m=>[m.name,m]));
+const legacyElements={branch_fang:'風',moss_helm:'地',boar_armor:'地',hound_gauntlet:'雷',frost_greaves:'氷',star_talisman:'光',relic_ring:'光',guardian_crown:'地',ancient_king_blade:'光',ember_sabre:'炎',storm_lance:'雷',frostbite_edge:'氷',venom_fang:'毒'};
+const itemElement=item=>item?.element||legacyElements[item?.recipeId]||null;
 const weaponFor=s=>{
  const uid=s.gearEquipped?.weapon;
  return (s.gearInventory||[]).find(item=>item.uid===uid)||null;
@@ -31,7 +33,8 @@ const elementInfo=e=>e&&elements[e]?elements[e].icon+' '+e+'属性':'無属性';
 function currentMatch(monster,s){
  const weapon=weaponFor(s),attack=weapon?.element||null;
  const matchup=attack===monster.weakness?'weak':attack===monster.resistance?'resist':'neutral';
- return{weapon,attack,matchup};
+ const equipped=Object.values(s.gearEquipped||{}),wardItems=(s.gearInventory||[]).filter(item=>item.slot!=='weapon'&&equipped.includes(item.uid)&&itemElement(item)===monster.element);
+ return{weapon,attack,matchup,wardItems,guarded:wardItems.length>0};
 }
 function renderMatchup(){
  const select=$('#huntTarget');if(!select)return;
@@ -42,7 +45,9 @@ function renderMatchup(){
   ['対象の属性',elementInfo(selected.element)],
   ['弱点属性',elementInfo(selected.weakness)],
   ['耐性属性',elementInfo(selected.resistance)],
-  ['装備中の武器',match.weapon?match.weapon.name+'（'+elementInfo(match.attack)+'）':'武器未装備']
+  ['装備中の武器',match.weapon?match.weapon.name+'（'+elementInfo(match.attack)+'）':'武器未装備'],
+  ['防具の属性防護',match.guarded?'あり（'+elementInfo(selected.element)+'）':'なし'],
+  ['共鳴中の防具',match.wardItems.length?match.wardItems.map(x=>x.name).join('、'):'なし']
  ];
  box.replaceChildren();
  rows.forEach(([label,value])=>{
@@ -52,10 +57,10 @@ function renderMatchup(){
   row.append(l,v);box.appendChild(row);
  });
  const status=document.createElement('div');status.className='element-verdict '+match.matchup;
- if(!match.attack)status.textContent='属性効果なし：属性武器を装備すると弱点を突ける。';
- else if(match.matchup==='weak')status.textContent='弱点を突ける！ この遠征では狩猟数が +2体。';
- else if(match.matchup==='resist')status.textContent='相手に耐性あり。狩猟数が -1体（最低1体）。';
- else status.textContent='属性相性は通常。狩猟数への補正なし。';
+ if(!match.attack)status.textContent='攻撃属性なし：属性武器で弱点を突ける。'+(match.guarded?' 防具の属性防護で +1体。':'');
+ else if(match.matchup==='weak')status.textContent='弱点を突ける！ 狩猟数 +2体。'+(match.guarded?'防具の属性共鳴も発動して +1体。':'');
+ else if(match.matchup==='resist')status.textContent='相手に耐性あり。'+(match.guarded?'防具の属性共鳴で耐性ペナルティを無効化。':'狩猟数 -1体（最低1体）。');
+ else status.textContent='属性相性は通常。'+(match.guarded?'防具の属性共鳴で狩猟数 +1体。':'');
  box.appendChild(status);
 }
 function renderBestiaryHints(){
@@ -84,10 +89,12 @@ function init(){
   if(state.tickets<1){$('#huntResult').textContent='討伐権が足りません。デイリーミッションや週間目標を達成しよう。';return}
   const target=byName[select.value]||creatures[0],match=currentMatch(target,state);
   let count=2+Math.floor(Math.random()*5),bonus='';
-  if(match.matchup==='weak'){count+=2;bonus='弱点属性を突いた！ 狩猟数 +2体。'}
-  else if(match.matchup==='resist'){count=Math.max(1,count-1);bonus='相手の耐性に阻まれた。狩猟数 -1体。'}
-  else if(!match.attack)bonus='属性武器がないため属性補正なし。';
-  else bonus='属性相性は通常。';
+  if(match.matchup==='weak'){count+=2;bonus='弱点属性を突いた！ +2体。'}
+  else if(match.matchup==='resist'&&!match.guarded){count=Math.max(1,count-1);bonus='相手の耐性に阻まれた。-1体。'}
+  else if(match.matchup==='resist'&&match.guarded){bonus='防具の属性共鳴で耐性ペナルティを無効化。'}
+  else bonus=match.attack?'属性相性は通常。':'攻撃属性なし。';
+  if(match.guarded&&match.matchup!=='weak'&&match.matchup!=='resist'){count+=1;bonus+=' 防具共鳴で +1体。'}
+  if(match.guarded&&match.matchup==='weak')bonus+=' 防具共鳴も発動。';
   state.tickets--;
   state.bestiary[target.name]=(Number(state.bestiary[target.name])||0)+count;
   const material=target.name+'の討伐素材';
@@ -96,7 +103,7 @@ function init(){
   state.huntTarget=target.name;
   state.lastHunt={target:target.name,element:match.attack,matchup:match.matchup,count,at:new Date().toISOString()};
   write(state);renderMatchup();renderBestiaryHints();
-  const affinity=match.attack?'使用属性：'+elementInfo(match.attack)+'。':'';
+  const affinity=(match.attack?'攻撃属性：'+elementInfo(match.attack)+'。 ':'')+(match.guarded?'防具共鳴：'+match.wardItems.map(x=>x.name).join('、')+'。':'');
   $('#huntResult').textContent='遠征完了！ '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+count+'、経験値 '+(count*4)+'XP を獲得。';
  };
  renderMatchup();renderBestiaryHints();
