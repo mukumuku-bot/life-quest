@@ -417,6 +417,34 @@ function rollRegionalDrops(region,state,avatarBonus={}){
  });
  return found;
 }
+
+function renderHuntAction(region,target,match,triggered,effect){
+ const stage=$('#huntActionStage');if(!stage)return;
+ const elementClasses={'炎':'element-fire','氷':'element-ice','雷':'element-lightning','毒':'element-poison','風':'element-wind','地':'element-earth','光':'element-light','闇':'element-dark'};
+ const matchupLabel=match.matchup==='weak'?'弱点属性':match.matchup==='resist'?(match.guarded?'防具共鳴':'耐性あり'):'通常相性';
+ const statusLabel=triggered&&effect?matchupLabel+' ・ '+effect.name:matchupLabel;
+ const card=document.createElement('div');
+ card.className='hunt-action-card'+(elementClasses[match.attack]?' '+elementClasses[match.attack]:'');
+ const header=document.createElement('div');header.className='hunt-action-header';
+ const heading=document.createElement('strong');heading.textContent='狩猟アクション';
+ const status=document.createElement('span');status.textContent=statusLabel;
+ header.append(heading,status);
+ const track=document.createElement('div');track.className='hunt-action-track';
+ const weapon=document.createElement('div');weapon.className='hunt-action-weapon';
+ const weaponGlyph=document.createElement('span');weaponGlyph.className='hunt-action-weapon-glyph';weaponGlyph.textContent='⚔';
+ const weaponName=document.createElement('small');weaponName.textContent=match.weapon?.name||'武器なし';
+ weapon.append(weaponGlyph,weaponName);
+ const trail=document.createElement('div');trail.className='hunt-action-trail';trail.setAttribute('aria-hidden','true');
+ const targetNode=document.createElement('div');targetNode.className='hunt-action-target';
+ const targetGlyph=document.createElement('span');targetGlyph.className='hunt-action-target-glyph';targetGlyph.textContent=target.icon||'🐾';
+ const targetName=document.createElement('small');targetName.textContent=target.name;
+ targetNode.append(targetGlyph,targetName);
+ track.append(weapon,trail,targetNode);
+ const footer=document.createElement('div');footer.className='hunt-action-footer';footer.textContent=region.name+'で遭遇';
+ card.append(header,track,footer);
+ stage.replaceChildren(card);
+ stage.classList.add('is-active');
+}
 function init(){
  const select=$('#huntArea');if(!select)return;
  regions.forEach(region=>{
@@ -471,6 +499,7 @@ function init(){
   state.huntArea=region.name;
   state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,behavior:behaviorResult.triggered?behaviorResult.behavior.name:null,behaviorTriggered:behaviorResult.triggered,behaviorDrop:behaviorResult.drop,regionalDrops,avatarBonuses:{huntCount:avatarBonus.huntCount||0,statusChance:avatarBonus.statusChance||0,regionalChance:avatarBonus.regionalChance||0,regionalAmount:avatarBonus.regionalAmount||0},at:new Date().toISOString()};
   write(state);renderMatchup();renderBestiaryHints();
+  renderHuntAction(region,target,match,triggered,effect);
   const affinity=(match.attack?'攻撃属性：'+elementInfo(match.attack)+'。 ':'')+(match.guarded?'防具共鳴：'+match.wardItems.map(x=>x.name).join('、')+'。':'');
   const bonusText=(materialBonus?'追加素材 +'+materialBonus+'個。 ':'')+(xpBonus?'追加経験値 +'+xpBonus+'XP。 ':'')+(rareMaterialBonus?'深淵の呪片 +'+rareMaterialBonus+'個。':'');
   const regionalText=regionalDrops.length?' 地域副産物：'+regionalDrops.join('、')+'。':'';
