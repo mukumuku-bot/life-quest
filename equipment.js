@@ -57,7 +57,7 @@ function renderSlots(s){
   const slot=document.createElement('small');slot.textContent=label;
   const name=document.createElement('b');name.textContent=item?item.name:'未装備';
   const stat=document.createElement('span');
-  if(item){const st=itemStats(item);stat.textContent='攻撃 +'+st.atk+' ／ 防御 +'+st.def+' · '+equippedStageText(item)}
+  if(item){const st=itemStats(item);stat.textContent='攻撃 +'+st.atk+' ／ 防御 +'+st.def+' · '+equippedStageText(item)+(item.element?' · '+item.element+'属性':'')}
   else stat.textContent='装備を製作してセットしよう';
   info.append(slot,name,stat);card.append(icon,info);
   if(item){const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent='外す';btn.addEventListener('click',()=>{const current=normalize(read());delete current.gearEquipped[id];write(current)});card.appendChild(btn)}
@@ -72,7 +72,7 @@ function renderRecipes(s){
   const icon=document.createElement('span');icon.className='recipe-icon';icon.textContent=recipe.emoji;
   const titleWrap=document.createElement('div');titleWrap.className='recipe-title';
   const name=document.createElement('b');name.textContent=recipe.name;
-  const meta=document.createElement('small');meta.textContent=slots.find(x=>x[0]===recipe.slot)[1]+'装備'+(recipe.element?' ／ '+recipe.element+'属性':'');
+  const meta=document.createElement('small');meta.textContent=slots.find(x=>x[0]===recipe.slot)[1]+'装備'+(recipe.element?' ／ '+recipe.element+'属性':' ／ 無属性');
   titleWrap.append(name,meta);const badge=document.createElement('span');badge.className='rarity-tag '+(rarityClass[recipe.rarity]||'');badge.textContent=recipe.rarity;
   head.append(icon,titleWrap,badge);
   const desc=document.createElement('p');desc.className='muted recipe-desc';desc.textContent=recipe.description;
