@@ -36,8 +36,9 @@ function calculateScore(s){
    else earned+=Math.min(goal,done);
   });
  }
- if(possible===0)return{score:50,planned:0,earned:0,fallback:true};
- return{score:Math.max(0,Math.min(100,Math.round(earned/possible*100))),planned:possible,earned:Math.round(earned),fallback:false,cells:plannedCells};
+ const avatarBonus=window.LQAvatar?.getBonuses(s)||{},planningBonus=Number(avatarBonus.weekendScore)||0;
+ if(possible===0)return{score:Math.min(100,50+planningBonus),planned:0,earned:0,fallback:true,planningBonus};
+ return{score:Math.max(0,Math.min(100,Math.round(earned/possible*100)+planningBonus)),planned:possible,earned:Math.round(earned),fallback:false,cells:plannedCells,planningBonus};
 }
 function updateStats(s){
  $('#points').textContent=Number(s.points)||0;
@@ -68,7 +69,7 @@ function render(){
  button.textContent=button.disabled?'先に今日の記録を保存':'週末遠征に出発';
  const score=calculateScore(s);
  scoreboard.innerHTML='<div class="weekly-stat"><small>現在の達成率</small><strong>'+score.score+'点</strong></div><div class="weekly-stat"><small>達成／計画</small><strong>'+(score.fallback?'計画未設定':score.earned+' / '+score.planned+'分')+'</strong></div>';
- result.textContent=score.fallback?'今週の計画が未設定のため、今回は基準スコア50点で評価します。次週から週間計画が反映されます。':'今週の計画達成率をもとにランクを判定します。ゲーム時間は設定した上限以内なら達成扱い、超過分は減点されます。';
+ result.textContent=score.fallback?'今週の計画が未設定のため、今回は基準スコア50点で評価します。次週から週間計画が反映されます。':'今週の計画達成率をもとにランクを判定します。ゲーム時間は設定した上限以内なら達成扱い、超過分は減点されます。';if(score.planningBonus)result.textContent+=' 計画術のスキル補正 +'+score.planningBonus+'点。';
  if(button.disabled)result.textContent+=' 先にデイリー画面で今日の記録を保存してください。';
 }
 $('#runWeekend').onclick=()=>{
