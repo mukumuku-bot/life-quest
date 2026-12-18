@@ -336,8 +336,11 @@ function renderMatchup(){
  pool.forEach(m=>{
   const row=document.createElement('div');row.className='ecosystem-species';
   const label=document.createElement('span');label.textContent=m.icon+' '+m.name+'（'+m.rarity+'）';
+  const info=document.createElement('div');info.className='ecosystem-species-info';
   const weight=document.createElement('b');weight.textContent=m.weight+'%';
-  row.append(label,weight);list.appendChild(row);
+  const behavior=monsterBehaviors[m.name];
+  const skill=document.createElement('small');skill.textContent=behavior?'固有行動：'+behavior.name+'（'+Math.round(behavior.chance*100)+'%）':'固有行動：未設定';
+  info.append(weight,skill);row.append(label,info);list.appendChild(row);
  });
  const drops=document.createElement('div');drops.className='ecosystem-drops';
  const dropTitle=document.createElement('b');dropTitle.textContent='狩猟限定の副産物';
@@ -370,6 +373,8 @@ function renderBestiaryHints(){
   if(!hint){hint=document.createElement('small');hint.className='element-field-note';card.appendChild(hint)}
   const discovered=Number(s.bestiary?.[creature.name])>0;
   hint.textContent=discovered?creature.habitat+' ／ 弱点：'+elements[creature.weakness]?.icon+creature.weakness+' ／ 耐性：'+elements[creature.resistance]?.icon+creature.resistance:'生息地・属性情報：未発見';
+  let behaviorHint=card.querySelector('.behavior-field-note');if(!behaviorHint){behaviorHint=document.createElement('small');behaviorHint.className='behavior-field-note';card.appendChild(behaviorHint)}
+  const behavior=monsterBehaviors[creature.name];behaviorHint.textContent=discovered&&behavior?'固有行動：'+behavior.name:'固有行動：未発見';
  });
  renderEffectCollection();
 }
@@ -388,6 +393,16 @@ function rollEncounter(region){
  let cumulative=0;
  for(const creature of pool){cumulative+=creature.weight;if(roll<cumulative)return creature}
  return pool[pool.length-1];
+}
+function rollMonsterBehavior(monster,state){
+ const behavior=monsterBehaviors[monster.name];
+ if(!behavior||Math.random()>=behavior.chance)return{behavior,triggered:false,count:0,material:0,xp:0,drop:null};
+ state.monsterBehaviorCounts||={};
+ state.monsterBehaviorCounts[monster.name]=(Number(state.monsterBehaviorCounts[monster.name])||0)+1;
+ state.monsterBehaviorHistory||=[];
+ state.monsterBehaviorHistory.push({monster:monster.name,behavior:behavior.name,at:new Date().toISOString()});
+ state.monsterBehaviorHistory=state.monsterBehaviorHistory.slice(-50);
+ return{behavior,triggered:true,count:behavior.count||0,material:behavior.material||0,xp:behavior.xp||0,drop:behavior.drop||null};
 }
 function rollRegionalDrops(region,state){
  const found=[];
@@ -437,14 +452,25 @@ function init(){
   state.materials[material]=(Number(state.materials[material])||0)+count+materialBonus;
   if(rareMaterialBonus)state.materials['深淵の呪片']=(Number(state.materials['深淵の呪片'])||0)+rareMaterialBonus;
   state.xp=(Number(state.xp)||0)+count*4+xpBonus;
+  const behaviorResult=rollMonsterBehavior(target,state);
+  if(behaviorResult.triggered){
+   count=Math.max(1,count+behaviorResult.count);
+   materialBonus+=behaviorResult.material;
+   xpBonus+=behaviorResult.xp;
+   bonus+=' 🐾'+behaviorResult.behavior.name+'が発動：'+behaviorResult.behavior.pattern+'。';
+   if(behaviorResult.drop){state.materials[behaviorResult.drop]=(Number(state.materials[behaviorResult.drop])||0)+1;}
+  }else{
+   bonus+=' '+target.name+'の固有行動「'+(behaviorResult.behavior?.name||'—')+'」は発動せず。';
+  }
   const regionalDrops=rollRegionalDrops(region,state);
   state.huntArea=region.name;
-  state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,regionalDrops,at:new Date().toISOString()};
+  state.lastHunt={area:region.name,target:target.name,element:match.attack,matchup:match.matchup,count,materialBonus,xpBonus,rareMaterialBonus,status:triggered?effect.name:null,behavior:behaviorResult.triggered?behaviorResult.behavior.name:null,behaviorTriggered:behaviorResult.triggered,behaviorDrop:behaviorResult.drop,regionalDrops,at:new Date().toISOString()};
   write(state);renderMatchup();renderBestiaryHints();
   const affinity=(match.attack?'攻撃属性：'+elementInfo(match.attack)+'。 ':'')+(match.guarded?'防具共鳴：'+match.wardItems.map(x=>x.name).join('、')+'。':'');
   const bonusText=(materialBonus?'追加素材 +'+materialBonus+'個。 ':'')+(xpBonus?'追加経験値 +'+xpBonus+'XP。 ':'')+(rareMaterialBonus?'深淵の呪片 +'+rareMaterialBonus+'個。':'');
   const regionalText=regionalDrops.length?' 地域副産物：'+regionalDrops.join('、')+'。':'';
-  $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+regionalText;
+  const behaviorDropText=behaviorResult.triggered&&behaviorResult.drop?' 固有行動の追加獲得：'+behaviorResult.drop+' ×1。':'';
+  $('#huntResult').textContent='遠征完了！ '+region.icon+' '+region.name+'で '+target.icon+' '+target.name+'に遭遇、'+count+'体を狩猟。'+bonus+' '+affinity+' '+material+' ×'+(count+materialBonus)+'。'+bonusText+'経験値 '+(count*4+xpBonus)+'XP を獲得。'+regionalText+behaviorDropText;
  };
  renderMatchup();renderBestiaryHints();renderEffectCollection();
 }
