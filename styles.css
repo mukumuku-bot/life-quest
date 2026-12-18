@@ -31,3 +31,19 @@
 /* Rarity treatment for equipped gear */
 .avatar-gear-tag[data-rarity="希少"]{border-color:#527c62;color:#b9e4c1}.avatar-gear-tag[data-rarity="レア"]{border-color:#4e7fa4;color:#c5e5ff}.avatar-gear-tag[data-rarity="超レア"]{border-color:#8e68b8;color:#e3ceff;box-shadow:0 0 10px #9e71d633}.avatar-gear-tag[data-rarity="伝説"]{border-color:#c69b4e;color:#ffe4a0;box-shadow:0 0 14px #e9bd6644;background:linear-gradient(100deg,#392f1d,#18251f)}
 .avatar-figure{transition:filter .2s ease,transform .2s ease}.avatar-figure svg{overflow:visible}
+
+/* Weapon element effects */
+.lq-weapon-effect{opacity:.78;filter:drop-shadow(0 0 5px currentColor);animation:lq-element-pulse 2.2s ease-in-out infinite;pointer-events:none}
+.lq-weapon-effect path,.lq-weapon-effect circle{vector-effect:non-scaling-stroke}
+.lq-effect-fire{color:#ff9a45;filter:drop-shadow(0 0 7px #ff7138)}
+.lq-effect-ice{color:#b9f5ff;filter:drop-shadow(0 0 7px #77dff7)}
+.lq-effect-lightning{color:#ffe66b;filter:drop-shadow(0 0 8px #ffe66b)}
+.lq-effect-poison{color:#9bdd76;filter:drop-shadow(0 0 7px #91e65e)}
+.lq-effect-wind{color:#a8e8ce;filter:drop-shadow(0 0 6px #a8e8ce)}
+.lq-effect-earth{color:#d1bd91;filter:drop-shadow(0 0 6px #b89b68)}
+.lq-effect-light{color:#fff0ad;filter:drop-shadow(0 0 10px #ffe28a)}
+.lq-effect-dark{color:#b996ec;filter:drop-shadow(0 0 10px #8b61c1)}
+.lq-rarity-epic{opacity:.92;animation-duration:1.8s}
+.lq-rarity-legendary{opacity:1;animation-duration:1.35s;filter:drop-shadow(0 0 9px #f1c86d) drop-shadow(0 0 15px currentColor)}
+@keyframes lq-element-pulse{0%,100%{opacity:.48}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lq-weapon-effect{animation:none;opacity:.9}}
