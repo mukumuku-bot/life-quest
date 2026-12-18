@@ -80,6 +80,10 @@ function renderMatchup(){
  const select=$('#huntArea');if(!select)return;
  const s=read(),region=byRegion[select.value]||byRegion[s.huntArea]||regions[0];
  select.value=region.name;
+ const sceneIcon=$('#huntSceneIcon'),sceneTitle=$('#huntSceneTitle'),sceneDescription=$('#huntSceneDescription');
+ if(sceneIcon)sceneIcon.textContent=region.icon;
+ if(sceneTitle)sceneTitle.textContent=region.name+'・狩猟区域';
+ if(sceneDescription)sceneDescription.textContent=region.description;
  const pool=creatures.filter(m=>m.habitat===region.name);
  const box=$('#ecosystemInfo');box.replaceChildren();
  const intro=document.createElement('p');intro.className='muted';intro.textContent=region.icon+' '+region.description;
