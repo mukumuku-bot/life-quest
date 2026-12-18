@@ -2,13 +2,14 @@ const $=s=>document.querySelector(s);
 const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const dateKey=localDate();
 $('#today').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
-const defaults={points:0,tickets:0,xp:0,name:'名もなき冒険者',materials:{},bestiary:{},days:{},dayClaims:{},explorationSpent:{},area:'古代樹海'};
+const defaults={points:0,tickets:0,xp:0,name:'名もなき冒険者',materials:{},bestiary:{},days:{},dayClaims:{},explorationSpent:{},area:'古代樹海',gearInventory:[],gearEquipped:{}};
 let state={...defaults,...JSON.parse(localStorage.getItem('lifeQuest')||'{}')};
-for(const k of ['days','dayClaims','explorationSpent','materials','bestiary'])state[k]||={};
+for(const k of ['days','dayClaims','explorationSpent','materials','bestiary','gearEquipped'])state[k]||={};
+if(!Array.isArray(state.gearInventory))state.gearInventory=[];
 const tasks=[['toeic','TOEIC','分','TOEIC学習時間'],['startup','起業','分','起業活動時間'],['research','研究','分','研究時間（週間目標用）'],['exam','受験勉強','分','受験勉強時間'],['game','ゲーム','分','ゲーム時間'],['workMinutes','バイト時間','分','シフトで働いた時間'],['work','バイト出勤','回','シフト日に出勤したら1'],['phone','0時までスマホなし','回','達成したら1'],['sleepLate','0時を超えた就寝','分','0:00以降に寝た時間（探索計算用）']];
 const areas=[['古代樹海','🌲','樹脂・古木片'],['蒼霧湿原','🌫️','霧露草・湿原泥'],['赤岩峡谷','⛰️','赤鉄鉱・岩甲殻'],['星降る高原','🌌','星砂・夜光石'],['忘却遺跡','🏛️','古代文字片・遺物片'],['白霜山脈','❄️','氷晶・白獣毛'],['翠風海岸','🌊','潮貝・風紋珊瑚'],['深淵樹海','🌑','深緑核・影樹皮']];
 const monsters=[['森林ウサギ','一般','🐇'],['苔角トカゲ','一般','🦎'],['巨大イノシシ','希少','🐗'],['森の猟犬','希少','🐺'],['古代角獣','レア','🦌'],['翠眼の梟竜','レア','🦉'],['森の守護獣','超レア','🦁'],['樹海の古王','伝説','🐉']];
-function syncWeekly(){const latest=JSON.parse(localStorage.getItem('lifeQuest')||'{}');for(const k of ['weeklyPlans','weeklyReviews','weeklyRewards','researchRewards','startupMilestones','startupEvents'])if(latest[k])state[k]=latest[k];return latest}
+function syncWeekly(){const latest=JSON.parse(localStorage.getItem('lifeQuest')||'{}');for(const k of ['weeklyPlans','weeklyReviews','weeklyRewards','researchRewards','startupMilestones','startupEvents','gearInventory','gearEquipped'])if(latest[k])state[k]=latest[k];return latest}
 function save(){const latest=syncWeekly();localStorage.setItem('lifeQuest',JSON.stringify(state));renderStats();window.dispatchEvent(new Event('lifequest-state-updated'))}
 function calc(v){let p=0,t=0;const toe=v.toeic||0,game=v.game||0,exam=v.exam||0;
 if(toe<60)p-=1;else{p++;t++;if(toe>=120)p++}
