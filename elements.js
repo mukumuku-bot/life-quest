@@ -31,7 +31,7 @@ const weaponFor=s=>{
 };
 const elementInfo=e=>e&&elements[e]?elements[e].icon+' '+e+'属性':'無属性';
 function currentMatch(monster,s){
- const weapon=weaponFor(s),attack=weapon?.element||null;
+ const weapon=weaponFor(s),attack=itemElement(weapon);
  const matchup=attack===monster.weakness?'weak':attack===monster.resistance?'resist':'neutral';
  const equipped=Object.values(s.gearEquipped||{}),wardItems=(s.gearInventory||[]).filter(item=>item.slot!=='weapon'&&equipped.includes(item.uid)&&itemElement(item)===monster.element);
  return{weapon,attack,matchup,wardItems,guarded:wardItems.length>0};
@@ -93,8 +93,8 @@ function init(){
   else if(match.matchup==='resist'&&!match.guarded){count=Math.max(1,count-1);bonus='相手の耐性に阻まれた。-1体。'}
   else if(match.matchup==='resist'&&match.guarded){bonus='防具の属性共鳴で耐性ペナルティを無効化。'}
   else bonus=match.attack?'属性相性は通常。':'攻撃属性なし。';
-  if(match.guarded&&match.matchup!=='weak'&&match.matchup!=='resist'){count+=1;bonus+=' 防具共鳴で +1体。'}
-  if(match.guarded&&match.matchup==='weak')bonus+=' 防具共鳴も発動。';
+  if(match.guarded&&match.matchup!=='resist'){count+=1;bonus+=' 防具共鳴で +1体。'}
+  if(match.guarded&&match.matchup==='resist')bonus+=' 防具共鳴で耐性ペナルティを無効化。';
   state.tickets--;
   state.bestiary[target.name]=(Number(state.bestiary[target.name])||0)+count;
   const material=target.name+'の討伐素材';
