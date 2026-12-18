@@ -46,9 +46,10 @@
 </section>
 <section id="hunt" class="view">
 <div class="section-head"><div><p class="eyebrow">AUTOMATIC HUNT</p><h2>オープンワールド討伐</h2></div><span class="level-pill">討伐権 <b id="huntTickets">0</b></span></div>
-<div class="panel"><p class="muted">討伐権1枚で狩猟遠征。狙うモンスターを選び、武器属性で弱点を突こう。防具の属性共鳴も狩猟数に影響します。弱点属性では状態異常・追加効果が発動することもあります。勝敗だけで終わらず、何体狩れたかを記録します。</p><div class="hunt-scene"><div class="scene-icon">🌲</div><div><b>古代樹海・外縁</b><p class="muted">森林ウサギ / 巨大イノシシ / 古代角獣 / 森の守護獣</p></div></div><div class="element-hunt-panel">
-<label for="huntTarget">狩猟対象を選ぶ</label>
-<select id="huntTarget"></select>
+<div class="panel"><p class="muted">討伐権1枚で狩猟遠征。狩猟エリアを選ぶと、そこに生息するモンスターと遭遇します。武器属性で弱点を突き、防具の属性共鳴を活かそう。弱点属性では状態異常・追加効果が発動することもあります。勝敗だけで終わらず、何体狩れたかを記録します。</p><div class="hunt-scene"><div class="scene-icon">🌲</div><div><b>古代樹海・外縁</b><p class="muted">森林ウサギ / 巨大イノシシ / 古代角獣 / 森の守護獣</p></div></div><div class="element-hunt-panel">
+<label for="huntArea">狩猟エリアを選ぶ</label>
+<select id="huntArea"></select>
+<div id="ecosystemInfo" class="ecosystem-info"></div>
 <div id="elementMatchup" class="element-matchup"></div><div id="statusEffectInfo" class="status-effect-info"></div>
 </div>
 <button class="primary" id="runHunt">属性相性を確認して遠征しよう</button><div id="huntResult" class="result-text">討伐権を使って遠征しよう。</div></div>
