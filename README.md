@@ -82,3 +82,8 @@
 - OSの動きを減らす設定（prefers-reduced-motion）に対応
 
 - 討伐時に武器を軽く振る短いアニメーションと、属性に応じた控えめな軌跡を表示（報酬計算とは独立）
+
+
+## Cloudflare Pages
+
+Cloudflare Pages向けの公開手順は [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md) を参照。GitHubリポジトリはPrivateのまま接続し、ビルドコマンド `bash build-pages.sh`、出力先 `dist` を指定する。公開成果物にはゲームの実行に必要なHTML/CSS/JavaScriptのみを含め、開発資料は含めない。
