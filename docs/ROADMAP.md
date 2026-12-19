@@ -49,12 +49,6 @@
 - [x] レアリティ連動の発光強度・点滅演出と動きを減らす設定への対応
 
 
-## 公開準備
-- [x] Cloudflare Pages用の静的ファイル出力スクリプト（HTML/CSS/ゲームJSのみ）
-- [x] Private GitHubリポジトリをCloudflare Pagesへ接続する手順書
-- [ ] CloudflareアカウントでPagesプロジェクト作成・GitHub接続・初回デプロイ
-
-
 ## 公開
 - [x] GitHub Pages用のルート構成（index.html・相対アセット・.nojekyll）
 - [x] GitHub Pagesの公開手順書
