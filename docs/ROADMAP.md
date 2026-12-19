@@ -53,3 +53,10 @@
 - [x] Cloudflare Pages用の静的ファイル出力スクリプト（HTML/CSS/ゲームJSのみ）
 - [x] Private GitHubリポジトリをCloudflare Pagesへ接続する手順書
 - [ ] CloudflareアカウントでPagesプロジェクト作成・GitHub接続・初回デプロイ
+
+
+## 公開
+- [x] GitHub Pages用のルート構成（index.html・相対アセット・.nojekyll）
+- [x] GitHub Pagesの公開手順書
+- [ ] リポジトリをPublicに変更（GitHub Settingsで手動確定）
+- [ ] GitHub Pagesをmain / rootで有効化し、初回デプロイを確認
