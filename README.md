@@ -84,6 +84,6 @@
 - 討伐時に武器を軽く振る短いアニメーションと、属性に応じた控えめな軌跡を表示（報酬計算とは独立）
 
 
-## Cloudflare Pages
+## GitHub Pages
 
-Cloudflare Pages向けの公開手順は [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md) を参照。GitHubリポジトリはPrivateのまま接続し、ビルドコマンド `bash build-pages.sh`、出力先 `dist` を指定する。公開成果物にはゲームの実行に必要なHTML/CSS/JavaScriptのみを含め、開発資料は含めない。
+GitHub Freeで遊べるURLを公開する方法は [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md) を参照。公開範囲の変更はGitHubのSettingsで手動確認・確定する。公開URLは `https://mukumuku-bot.github.io/life-quest/`。
